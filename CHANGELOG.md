@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.7.0 – 09.12.2026
+- Signal am Ende von Pause, Aufwärmen und Stoppuhr-Ziel überarbeitet: Ton über ein Audio-Element (auf dem iPhone auch im Lautlos-Modus), Ersatz-Ton, stärkere Vibration (wo das Gerät es kann) und rotes Aufblinken des Bildschirms. Ton und Vibration getrennt abschaltbar, Knopf „Ton & Vibration testen“.
+- Bildschirm bleibt nach einem App-Wechsel wieder wach.
+- Geräte-Info im Training: „Foto aufnehmen/ersetzen“ direkt im Dialog und „Gerät bearbeiten“ (Einstellung, Notizen, Abbildung); danach geht es zurück ins Training.
+- Backup: Gerätefotos waren schon enthalten, jetzt wird ihre Anzahl beim Sichern und Laden angezeigt. Auf dem Handy öffnet sich zum Sichern das Teilen-Menü („In Dateien sichern“).
+
 ## 1.6.1 – 09.12.2026
 - Fehler behoben: Nach dem Anlegen eines Plans blieb die App beim nächsten Öffnen oder Neuladen leer (Ladereihenfolge beim Sortieren der Cardio-Übungen). Vorhandene Daten bleiben erhalten, Browserdaten müssen nicht gelöscht werden.
 - Sicherheitsnetz: Tritt beim Anzeigen ein Fehler auf, erscheint statt einer leeren Seite eine Hilfeseite mit „Backup herunterladen“, „Neu laden“ und „Laufendes Training verwerfen“.
