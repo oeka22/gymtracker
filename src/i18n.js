@@ -1,5 +1,17 @@
 /* Übersetzungen: [de, en, tr, es, ar] */
 const T={
+sw_title:['Stoppuhr','Stopwatch','Kronometre','Cronómetro','ساعة الإيقاف'],
+sw_stop:['Stopp','Stop','Durdur','Parar','إيقاف'],
+sw_reset:['Zurücksetzen','Reset','Sıfırla','Reiniciar','تصفير'],
+sw_take:['Zeit übernehmen','Use time','Süreyi kullan','Usar tiempo','استخدم الوقت'],
+sw_hint:['Beim Stoppen wird die Zeit automatisch eingetragen.','Stopping fills in the time automatically.','Durdurunca süre otomatik olarak girilir.','Al parar, el tiempo se anota automáticamente.','عند الإيقاف يُسجَّل الوقت تلقائياً.'],
+sw_target:['Ziel erreicht!','Target reached!','Hedefe ulaşıldı!','¡Objetivo alcanzado!','تم بلوغ الهدف!'],
+undo_set:['Letzten Schritt zurücknehmen','Undo last step','Son adımı geri al','Deshacer el último paso','التراجع عن الخطوة الأخيرة'],
+undo_q:['Satz {0} von „{1}“ ({2}) zurücknehmen? Die erfassten Werte werden gelöscht und der Satz startet neu.','Undo set {0} of “{1}” ({2})? The logged values are deleted and the set starts again.','“{1}” egzersizinin {0}. seti ({2}) geri alınsın mı? Kaydedilen değerler silinir ve set yeniden başlar.','¿Deshacer la serie {0} de «{1}» ({2})? Se borran los valores anotados y la serie empieza de nuevo.','التراجع عن المجموعة {0} من «{1}» ({2})؟ ستُحذف القيم المسجلة وتبدأ المجموعة من جديد.'],
+undo_warm_q:['Aufwärmen zurücknehmen? Der Countdown startet neu.','Undo the warm-up? The countdown starts again.','Isınma geri alınsın mı? Geri sayım yeniden başlar.','¿Deshacer el calentamiento? La cuenta atrás empieza de nuevo.','التراجع عن الإحماء؟ سيبدأ العد التنازلي من جديد.'],
+undo:['Zurücknehmen','Undo','Geri al','Deshacer','تراجع'],
+undone:['Zurückgenommen','Undone','Geri alındı','Deshecho','تم التراجع'],
+cardio_first:['Cardio-Übungen (z. B. Ergometer) stehen automatisch an erster Stelle.','Cardio exercises (e.g. exercise bike) are always placed first.','Kardiyo egzersizleri (ör. kondisyon bisikleti) otomatik olarak en başa konur.','Los ejercicios de cardio (p. ej. bicicleta) van siempre primero.','تمارين الكارديو (مثل الدراجة الثابتة) تأتي دائماً في البداية.'],
 tpl_d2:['2-Tage Oberkörper-Fokus','2-day upper-body focus','2 günlük üst vücut odaklı','2 días, enfoque en torso','يومان بتركيز على الجزء العلوي'],
 tpl_d2_d:['Bauch in jedem Training, Beine nur mit zwei Geräten pro Training – das Laufen beim Aufwärmen deckt den Rest ab.','Abs in every session, legs with just two machines per session – the warm-up run covers the rest.','Her antrenmanda karın, bacaklar antrenman başına sadece iki aletle – ısınma koşusu gerisini karşılar.','Abdomen en cada sesión y piernas con solo dos máquinas por sesión; la carrera de calentamiento cubre el resto.','البطن في كل تمرين، والأرجل بجهازين فقط في كل تمرين – والجري في الإحماء يغطي الباقي.'],
 p_d2A:['Tag A: Brust, Schultern, Trizeps','Day A: chest, shoulders, triceps','A günü: göğüs, omuz, triceps','Día A: pecho, hombros, tríceps','اليوم A: صدر، أكتاف، ترايسبس'],

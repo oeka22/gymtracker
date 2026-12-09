@@ -111,7 +111,8 @@ table{width:100%;border-collapse:collapse}
 .ring{position:relative;width:min(230px,56vw);aspect-ratio:1;margin:10px auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(54px,16vw,76px)/1 var(--hf);direction:ltr}
-.gpic .ill svg,.gpic .photo{max-height:200px}.gcard>.gpic .ill svg,.gcard>.gpic .photo{max-height:130px}.gcard>.gpic .ill{padding:4px}
+.gpic .ill svg,.gpic .photo{max-height:200px}
+.sw{background:var(--chip);border-radius:14px;padding:12px;margin:14px 0 0;text-align:center}.sw b{display:block;font:700 clamp(44px,13vw,60px)/1.1 var(--hf);direction:ltr;margin:4px 0 10px;font-variant-numeric:tabular-nums}.gcard>.gpic .ill svg,.gcard>.gpic .photo{max-height:130px}.gcard>.gpic .ill{padding:4px}
 </style>
 <main id="main"></main>
 <div class="timer" id="timer"><b id="tleft">0:00</b><div class="prog"><i id="tprog"></i></div><button class="btn sm" data-act="radd" data-d="-15">−15</button><button class="btn sm" data-act="radd" data-d="15">+15</button><button class="btn sm" data-act="rskip">✕</button></div>
@@ -155,6 +156,18 @@ ol.pl{margin:10px 0 0;padding-inline-start:22px}
 {
 /* Übersetzungen: [de, en, tr, es, ar] */
 const T={
+sw_title:['Stoppuhr','Stopwatch','Kronometre','Cronómetro','ساعة الإيقاف'],
+sw_stop:['Stopp','Stop','Durdur','Parar','إيقاف'],
+sw_reset:['Zurücksetzen','Reset','Sıfırla','Reiniciar','تصفير'],
+sw_take:['Zeit übernehmen','Use time','Süreyi kullan','Usar tiempo','استخدم الوقت'],
+sw_hint:['Beim Stoppen wird die Zeit automatisch eingetragen.','Stopping fills in the time automatically.','Durdurunca süre otomatik olarak girilir.','Al parar, el tiempo se anota automáticamente.','عند الإيقاف يُسجَّل الوقت تلقائياً.'],
+sw_target:['Ziel erreicht!','Target reached!','Hedefe ulaşıldı!','¡Objetivo alcanzado!','تم بلوغ الهدف!'],
+undo_set:['Letzten Schritt zurücknehmen','Undo last step','Son adımı geri al','Deshacer el último paso','التراجع عن الخطوة الأخيرة'],
+undo_q:['Satz {0} von „{1}“ ({2}) zurücknehmen? Die erfassten Werte werden gelöscht und der Satz startet neu.','Undo set {0} of “{1}” ({2})? The logged values are deleted and the set starts again.','“{1}” egzersizinin {0}. seti ({2}) geri alınsın mı? Kaydedilen değerler silinir ve set yeniden başlar.','¿Deshacer la serie {0} de «{1}» ({2})? Se borran los valores anotados y la serie empieza de nuevo.','التراجع عن المجموعة {0} من «{1}» ({2})؟ ستُحذف القيم المسجلة وتبدأ المجموعة من جديد.'],
+undo_warm_q:['Aufwärmen zurücknehmen? Der Countdown startet neu.','Undo the warm-up? The countdown starts again.','Isınma geri alınsın mı? Geri sayım yeniden başlar.','¿Deshacer el calentamiento? La cuenta atrás empieza de nuevo.','التراجع عن الإحماء؟ سيبدأ العد التنازلي من جديد.'],
+undo:['Zurücknehmen','Undo','Geri al','Deshacer','تراجع'],
+undone:['Zurückgenommen','Undone','Geri alındı','Deshecho','تم التراجع'],
+cardio_first:['Cardio-Übungen (z. B. Ergometer) stehen automatisch an erster Stelle.','Cardio exercises (e.g. exercise bike) are always placed first.','Kardiyo egzersizleri (ör. kondisyon bisikleti) otomatik olarak en başa konur.','Los ejercicios de cardio (p. ej. bicicleta) van siempre primero.','تمارين الكارديو (مثل الدراجة الثابتة) تأتي دائماً في البداية.'],
 tpl_d2:['2-Tage Oberkörper-Fokus','2-day upper-body focus','2 günlük üst vücut odaklı','2 días, enfoque en torso','يومان بتركيز على الجزء العلوي'],
 tpl_d2_d:['Bauch in jedem Training, Beine nur mit zwei Geräten pro Training – das Laufen beim Aufwärmen deckt den Rest ab.','Abs in every session, legs with just two machines per session – the warm-up run covers the rest.','Her antrenmanda karın, bacaklar antrenman başına sadece iki aletle – ısınma koşusu gerisini karşılar.','Abdomen en cada sesión y piernas con solo dos máquinas por sesión; la carrera de calentamiento cubre el resto.','البطن في كل تمرين، والأرجل بجهازين فقط في كل تمرين – والجري في الإحماء يغطي الباقي.'],
 p_d2A:['Tag A: Brust, Schultern, Trizeps','Day A: chest, shoulders, triceps','A günü: göğüs, omuz, triceps','Día A: pecho, hombros, tríceps','اليوم A: صدر، أكتاف، ترايسبس'],
@@ -578,7 +591,9 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.exercises)S=fresh();
 function migrate(){const f=fresh().settings;S.settings={...f,...S.settings,warm:{...f.warm,...(S.settings||{}).warm}};
  const have=new Set(S.exercises.map(e=>e.id));for(const [id,name,group,equip,kind] of PRE)if(!have.has(id))S.exercises.push({id,name,group,equip,kind,setup:'',notes:''});
- if(S.active&&!S.active.mode)S.active.mode='list'}
+ if(S.active&&!S.active.mode)S.active.mode='list';
+ for(const pl of S.plans||[])pl.items=cardioFirst(pl.items)}
+function cardioFirst(items){const c=[],o=[];for(const i of items||[])(exById(i.ex)?.kind==='c'?c:o).push(i);return c.concat(o)}
 migrate();
 const ui={view:'training',editPlan:null,editEx:null,q:'',grp:'',statEx:null,open:{},showAll:false};
 
@@ -645,9 +660,23 @@ function mkEntry(i){const sg=suggest(i.ex,i.reps);const l=lastFor(i.ex);const n=
  return{ex:i.ex,reps:i.reps||goal().reps,rest:i.rest!=null&&i.rest!==''?+i.rest:+S.settings.rest,sets:Array.from({length:n},(_,k)=>({w:sg.w??(l?.e.sets[k]?.w??null),r:null,done:false}))}}
 const cursor=a=>{if(a.warm&&!a.warm.done)return{warm:true};for(let ei=0;ei<a.ex.length;ei++)for(let si=0;si<a.ex[ei].sets.length;si++){const x=a.ex[ei].sets[si];if(!x.done&&!x.skip)return{ei,si}}return null};
 const repFallback=(e,si)=>{const l=lastFor(e.ex);return l?.e.sets[si]?.r??range(e.reps)[1]};
-function completeSet(ei,si){const a=S.active,e=a.ex[ei],x=e.sets[si];x.done=true;if(x.r==null)x.r=repFallback(e,si);
+function completeSet(ei,si){const a=S.active,e=a.ex[ei],x=e.sets[si];x.done=true;(a.hist=a.hist||[]).push({ei,si});a.sw=null;if(x.r==null)x.r=repFallback(e,si);
  const nx=e.sets[si+1];if(nx&&nx.w==null)nx.w=x.w;
  const c=cursor(a);if(c&&!c.warm){const same=c.ei===ei,sec=same?e.rest:+S.settings.restEx;if(sec>0)a.rest={end:Date.now()+sec*1000,total:sec,ex:!same}}}
+function lastDone(a){const h=a.hist||[];for(let k=h.length-1;k>=0;k--){const x=h[k];if(x.warm?a.warm&&a.warm.done:a.ex[x.ei]&&a.ex[x.ei].sets[x.si]&&a.ex[x.ei].sets[x.si].done)return x}
+ for(let ei=a.ex.length-1;ei>=0;ei--)for(let si=a.ex[ei].sets.length-1;si>=0;si--)if(a.ex[ei].sets[si].done)return{ei,si};return a.warm&&a.warm.done?{warm:1}:null}
+async function undoEntry(x){const a=S.active;if(!x)return;
+ if(x.warm){if(!await ask(t('undo_warm_q'),t('undo')))return;Object.assign(a.warm,{done:false,end:null,left:a.warm.min*60})}
+ else{const e=a.ex[x.ei],st=e.sets[x.si],u=KU(e.ex);if(!await ask(t('undo_q',x.si+1,exName(e.ex),(st.w!=null?nf(st.w)+' '+u.a+' × ':'')+(st.r??'–')+' '+u.b),t('undo')))return;st.done=false;st.r=null}
+ a.hist=(a.hist||[]).filter(h=>!(h.warm?x.warm:h.ei===x.ei&&h.si===x.si));a.rest=null;a.sw=null;save();toast(t('undone'));render();window.scrollTo(0,0)}
+const undoBtn=a=>lastDone(a)?'<button class="btn sm ghost" data-act="undo">↶ '+t('undo_set')+'</button>':'';
+/* Stoppuhr für Zeit- und Cardio-Übungen */
+const swMs=w=>w?(w.acc||0)+(w.start?Date.now()-w.start:0):0;
+const swFmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+pad(s%60)+'.'+Math.floor((ms%1000)/100)};
+function swVal(e,ms){return exById(e.ex)?.kind==='c'?Math.round(ms/6000)/10:Math.round(ms/1000)}
+function swBlock(a,ei,si,dlg){const e=a.ex[ei],sw=a.sw&&a.sw.ei===ei&&a.sw.si===si?a.sw:null,ms=swMs(sw),run=sw&&sw.start;
+ return '<div class="sw"><div class="mut sm">⏱ '+t('sw_title')+' · '+esc(t('target',bidi(e.reps)+' '+KU(e.ex).b))+'</div><b id="swt">'+swFmt(ms)+'</b><div class="row" style="justify-content:center"><button class="btn'+(run?'':' pri')+'" data-act="swgo" data-e="'+ei+'" data-s="'+si+'">'+(run?t('sw_stop'):t('start'))+'</button><button class="btn ghost" data-act="swreset"'+(ms||run?'':' disabled')+'>'+t('sw_reset')+'</button>'+(dlg?'<button class="btn" data-act="swtake" data-e="'+ei+'" data-s="'+si+'"'+(ms||run?'':' disabled')+'>'+t('sw_take')+'</button>':'')+'</div><p class="mut sm" style="margin:6px 0 0">'+t('sw_hint')+'</p></div>'}
+function swStop(a){const w=a.sw;if(!w||!w.start)return;w.acc=swMs(w);w.start=null;const e=a.ex[w.ei];if(e&&e.sets[w.si])e.sets[w.si].r=swVal(e,w.acc)}
 async function finishWorkout(){
  const a=S.active;if(!a)return;
  const ex=a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length);
@@ -672,6 +701,7 @@ setInterval(()=>{const a=S.active,bar=$('#timer');
  else bar.classList.remove('on');
  if(a&&a.warm&&a.warm.end){const l=(a.warm.end-Date.now())/1000,el=$('#wleft');if(el)el.textContent=mmss(l);const c=$('#warc');if(c)c.style.strokeDashoffset=String(553*(1-Math.max(0,l)/(a.warm.min*60)));
   if(l<=0){a.warm.done=true;a.warm.end=null;a.warm.left=0;save();beep();toast(t('warm_over'));if(ui.view==='training')render()}}
+ if(a&&a.sw&&a.sw.start){const ms=swMs(a.sw),st=$('#swt');if(st)st.textContent=swFmt(ms);const e=a.ex[a.sw.ei];if(e&&!a.sw.hit){const lo=range(e.reps)[0],k=exById(e.ex)?.kind;if(ms/1000>=(k==='c'?lo*60:lo)){a.sw.hit=true;beep();toast(t('sw_target'))}}}
  const el=$('#elapsed');if(el&&a)el.textContent=dur(Date.now()-a.start);const lf=$('#left');if(lf&&a)lf.textContent=t('remaining',fmtTotal(activeLeft(a)))},250);
 
 /* ---------- Pläne aus Vorlagen ---------- */
@@ -683,7 +713,7 @@ function buildTpl(key,lvk){const p=S.profile,g=goal();lvk=lvk||p.level||'beg';co
    if(COMPOUND.has(ex))sets+=lv;else if(lv<0)sets=Math.max(2,sets-1);
    if(exById(ex)?.kind==='t')reps='30-60';
    return{ex,sets:Math.max(2,sets),reps,rest}});
-  if(['fit','fat'].includes(p.goal)){const c=['rad','cross','ruder','lauf'].find(x=>allowed(x)&&x!==S.settings.warm.ex);if(c)items.push({ex:c,sets:1,reps:'15-20',rest:0})}
+  if(['fit','fat'].includes(p.goal)){const c=['rad','cross','ruder','lauf'].find(x=>allowed(x)&&x!==S.settings.warm.ex);if(c)items.unshift({ex:c,sets:1,reps:'15-20',rest:0})}
   return{id:mkid(),name:t(nk)+' · '+gName(p.goal),level:lvk,items}})}
 function autoTpl(){const d=+S.profile.days||3,l=S.profile.level;return d<=2?'d2':d===3?(l==='beg'?'fb':'s3'):d===4?(l==='pro'?'s4':'ul'):'ppl'}
 
@@ -750,9 +780,9 @@ function vGuide(a){
  if(a.rest&&a.rest.end>Date.now()&&c&&!c.warm){const e=a.ex[c.ei],l=(a.rest.end-Date.now())/1000;
   return h+'<section class="gcard"><h2>'+(a.rest.ex?t('rest_ex'):t('rest'))+'</h2>'+ring('rleft','rarc',mmss(l),Math.max(0,l/a.rest.total))
   +'<p style="font-size:18px;font-weight:600;margin:4px 0">'+esc(a.rest.ex?t('next_ex',exName(e.ex)):t('next_set',c.si+1,exName(e.ex)))+'</p>'+(a.rest.ex?'<div class="gpic" style="max-width:260px;margin:8px auto">'+bigPic(exById(e.ex)||{id:e.ex},false)+'</div>':'')
-  +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="radd" data-d="-15">−15 s</button><button class="btn" data-act="radd" data-d="15">+15 s</button></div><button class="btn pri xl" style="margin-top:14px" data-act="rskip">'+t('skip_rest')+' →</button></section>';}
+  +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="radd" data-d="-15">−15 s</button><button class="btn" data-act="radd" data-d="15">+15 s</button></div><button class="btn pri xl" style="margin-top:14px" data-act="rskip">'+t('skip_rest')+' →</button><div style="margin-top:10px">'+undoBtn(a)+'</div></section>';}
  if(!c){const sets=a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0);
-  return h+'<section class="gcard"><div class="bar">'+barbell(3,3)+'</div><h2>'+t('all_done')+'</h2><p class="mut">'+esc(t('all_done_txt',sets,dur(Date.now()-a.start)))+'</p><label style="text-align:start">'+t('note')+'<textarea id="wnote" placeholder="'+esc(t('note_ph'))+'">'+esc(a.note)+'</textarea></label><button class="btn pri xl" style="margin-top:14px" data-act="finish">'+t('save_training')+'</button></section>';}
+  return h+'<section class="gcard"><div class="bar">'+barbell(3,3)+'</div><h2>'+t('all_done')+'</h2><p class="mut">'+esc(t('all_done_txt',sets,dur(Date.now()-a.start)))+'</p><label style="text-align:start">'+t('note')+'<textarea id="wnote" placeholder="'+esc(t('note_ph'))+'">'+esc(a.note)+'</textarea></label><button class="btn pri xl" style="margin-top:14px" data-act="finish">'+t('save_training')+'</button><div style="margin-top:10px">'+undoBtn(a)+'</div></section>';}
  if(c.warm){const w=a.warm,ex=exById(w.ex)||{id:w.ex,equip:'Cardiogerät'},l=w.end?(w.end-Date.now())/1000:w.left;
   return h+'<section class="gcard"><div class="gset">'+t('warmup')+'</div><h2>'+esc(exName(w.ex))+'</h2><p class="mut" style="margin:0 0 6px">'+esc(t('warm_txt',w.min,exName(w.ex)))+'</p>'
   +ring('wleft','warc',mmss(l),Math.max(0,Math.min(1,l/(w.min*60))))
@@ -764,10 +794,11 @@ function vGuide(a){
  +(ex&&ex.setup?'<div class="hint"><b>'+t('setting')+':</b> '+esc(ex.setup)+'</div>':'')
  +'<div class="gset">'+t('set_of',c.si+1,e.sets.filter(s=>!s.skip).length)+' · '+esc(t('target',bidi(e.reps)+' '+u.b))+'</div>'
  +'<div class="hint">'+esc(sg.txt)+'</div>'+(sg.sug?'<span class="sug">'+esc(sg.sug)+'</span>':'')+(firstEx&&ex&&ex.kind==='w'?'<div class="hint" style="margin-top:6px">'+esc(t('warmup_sets'))+'</div>':'')
+ +(ex&&(ex.kind==='t'||ex.kind==='c')?swBlock(a,c.ei,c.si,false):'')
  +'<div class="gin"><label>'+u.a+'<div class="step"><button data-act="gstep" data-f="w" data-d="-'+stepW+'" aria-label="−">−</button><input id="gw" inputmode="decimal" data-ws="'+c.ei+','+c.si+',w" value="'+(x.w??'')+'" placeholder="0"><button data-act="gstep" data-f="w" data-d="'+stepW+'" aria-label="+">+</button></div></label>'
  +'<label>'+u.b+'<div class="step"><button data-act="gstep" data-f="r" data-d="-'+stepR+'" aria-label="−">−</button><input id="gr" inputmode="numeric" data-ws="'+c.ei+','+c.si+',r" value="'+(x.r??'')+'" placeholder="'+ph+'"><button data-act="gstep" data-f="r" data-d="'+stepR+'" aria-label="+">+</button></div></label></div>'
  +'<button class="btn pri xl" data-act="gdone">✓ '+t('set_done')+'</button>'
- +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm ghost" data-act="addset" data-e="'+c.ei+'">'+t('add_set')+'</button><button class="btn sm ghost" data-act="gskip">'+t('skip_ex')+'</button>'+(ex?'<button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button>':'')+'</div></section>';
+ +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm ghost" data-act="addset" data-e="'+c.ei+'">'+t('add_set')+'</button><button class="btn sm ghost" data-act="gskip">'+t('skip_ex')+'</button>'+(ex?'<button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button>':'')+undoBtn(a)+'</div></section>';
 }
 
 /* ---------- Training: Liste ---------- */
@@ -779,7 +810,7 @@ function vActive(a){
   return '<article class="ex"><div class="exh">'+thumb(e.ex)+'<div style="flex:1"><h3>'+(ei+1)+'. '+esc(exName(e.ex))+'</h3><div class="hint">'+esc(t('target',bidi(e.reps)+' '+u.b))+' · '+esc(t('pause_x',mmss(e.rest)))+(ex&&ex.setup?' · <b>'+t('setting')+':</b> '+esc(ex.setup):'')+'</div><div class="hint">'+esc(sg.txt)+'</div>'+(sg.sug?'<span class="sug">'+esc(sg.sug)+'</span>':'')+'</div></div>'
   +'<table class="sets"><thead><tr><th>'+t('th_set')+'</th><th>'+u.a+'</th><th>'+u.b+'</th><th></th></tr></thead><tbody>'
   +e.sets.map((x,si)=>'<tr class="'+(x.done?'done':'')+'"><td>'+(si+1)+'</td><td><input inputmode="decimal" aria-label="'+u.a+' '+(si+1)+'" data-ws="'+ei+','+si+',w" value="'+(x.w??'')+'" placeholder="0"></td><td><input inputmode="numeric" aria-label="'+u.b+' '+(si+1)+'" data-ws="'+ei+','+si+',r" value="'+(x.r??'')+'" placeholder="'+repFallback(e,si)+'"></td><td><button class="chkb" data-act="done" data-e="'+ei+'" data-s="'+si+'" aria-label="'+esc(t('check_set'))+'">✓</button></td></tr>').join('')
-  +'</tbody></table><div class="exf"><button class="btn sm" data-act="addset" data-e="'+ei+'">'+t('add_set')+'</button><button class="btn sm" data-act="delset" data-e="'+ei+'">'+t('rem_set')+'</button><button class="btn sm ghost" data-act="exup" data-e="'+ei+'" aria-label="'+t('up')+'">↑</button><button class="btn sm ghost" data-act="exdn" data-e="'+ei+'" aria-label="'+t('down')+'">↓</button><button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button><button class="btn sm ghost dang" data-act="exdel" data-e="'+ei+'">'+t('remove')+'</button></div></article>'}).join('');
+  +'</tbody></table><div class="exf">'+(ex&&(ex.kind==='t'||ex.kind==='c')?'<button class="btn sm pri" data-act="swdlg" data-e="'+ei+'">⏱ '+t('sw_title')+'</button>':'')+'<button class="btn sm" data-act="addset" data-e="'+ei+'">'+t('add_set')+'</button><button class="btn sm" data-act="delset" data-e="'+ei+'">'+t('rem_set')+'</button><button class="btn sm ghost" data-act="exup" data-e="'+ei+'" aria-label="'+t('up')+'">↑</button><button class="btn sm ghost" data-act="exdn" data-e="'+ei+'" aria-label="'+t('down')+'">↓</button><button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button><button class="btn sm ghost dang" data-act="exdel" data-e="'+ei+'">'+t('remove')+'</button></div></article>'}).join('');
  h+='<section class="card"><label>'+t('add_ex')+'<select id="addEx"><option value="">'+t('choose_ex')+'</option>'+exOptions()+'</select></label><label style="margin-top:12px">'+t('note')+'<textarea id="wnote" placeholder="'+esc(t('note_ph'))+'">'+esc(a.note)+'</textarea></label></section>';
  return h;
 }
@@ -800,7 +831,7 @@ function vPlanEdit(){
  const p=ui.editPlan;
  return '<div class="row sp" style="margin-bottom:12px"><h2>'+t('edit_plan')+'</h2><button class="btn ghost" data-act="planback">'+t('back')+'</button></div><section class="card"><label>'+t('name')+'<input data-pf="name" value="'+esc(p.name)+'"></label><label style="margin-top:12px">'+t('level_cat')+'<select data-pf="level"><option value="">–</option>'+opts(Object.fromEntries(Object.keys(LEVELS).map(k=>[k,lvName(k)])),p.level||'')+'</select></label><p class="sm" id="pdur" style="margin:10px 0 0">'+pdurHtml(p)+'</p></section>'
  +p.items.map((i,ii)=>'<section class="card"><div class="row sp"><div class="row" style="flex-wrap:nowrap">'+thumb(i.ex)+'<b>'+(ii+1)+'. '+esc(exName(i.ex))+'</b></div><div class="row"><button class="btn sm icon ghost" data-act="pup" data-i="'+ii+'" aria-label="'+t('up')+'">↑</button><button class="btn sm icon ghost" data-act="pdn" data-i="'+ii+'" aria-label="'+t('down')+'">↓</button><button class="btn sm ghost dang" data-act="pdel" data-i="'+ii+'">'+t('remove')+'</button></div></div><div class="grid3" style="margin-top:8px"><label>'+t('sets')+'<input inputmode="numeric" data-pi="'+ii+',sets" value="'+i.sets+'"></label><label>'+t('reps_range')+'<input data-pi="'+ii+',reps" value="'+esc(i.reps)+'"></label><label>'+t('rest_sec')+'<input inputmode="numeric" data-pi="'+ii+',rest" value="'+i.rest+'"></label></div></section>').join('')
- +'<section class="card"><label>'+t('add_ex')+'<select id="planAdd"><option value="">'+t('choose_ex')+'</option>'+exOptions()+'</select></label></section><div class="row sp"><button class="btn dang" data-act="plandel">'+t('del_plan')+'</button><button class="btn pri" data-act="plansave">'+t('save')+'</button></div>';
+ +'<section class="card"><p class="mut sm" style="margin:0 0 8px">'+esc(t('cardio_first'))+'</p><label>'+t('add_ex')+'<select id="planAdd"><option value="">'+t('choose_ex')+'</option>'+exOptions()+'</select></label></section><div class="row sp"><button class="btn dang" data-act="plandel">'+t('del_plan')+'</button><button class="btn pri" data-act="plansave">'+t('save')+'</button></div>';
 }
 
 /* ---------- Übungen ---------- */
@@ -921,15 +952,21 @@ const A={
  finish:()=>{const n=$('#wnote');if(n&&S.active)S.active.note=n.value;finishWorkout()},
  cancel:async()=>{if(await ask(t('cancel_q'),t('discard'))){S.active=null;save();render()}},
  mode:el=>{S.active.mode=el.dataset.m;save();render();window.scrollTo(0,0)},
- done:el=>{const ei=+el.dataset.e,si=+el.dataset.s,x=S.active.ex[ei].sets[si];if(x.done){x.done=false}else completeSet(ei,si);save();render()},
- gdone:()=>{const c=cursor(S.active);if(!c||c.warm)return;const x=S.active.ex[c.ei].sets[c.si];const w=num($('#gw').value),r=num($('#gr').value);if(w!=null)x.w=w;if(r!=null)x.r=r;completeSet(c.ei,c.si);save();render();window.scrollTo(0,0)},
+ done:el=>{const ei=+el.dataset.e,si=+el.dataset.s,x=S.active.ex[ei].sets[si];if(x.done){undoEntry({ei,si});return}completeSet(ei,si);save();render()},
+ undo:()=>undoEntry(lastDone(S.active)),
+ swgo:el=>{const a=S.active,ei=+el.dataset.e,si=+el.dataset.s;if(a.sw&&a.sw.start&&a.sw.ei===ei&&a.sw.si===si){swStop(a);save();if($('#ov').classList.contains('on'))A.swdlg({dataset:{e:ei,s:si}});else render();return}
+  if(!a.sw||a.sw.ei!==ei||a.sw.si!==si)a.sw={ei,si,acc:0,start:null,hit:false};a.sw.start=Date.now();save();if($('#ov').classList.contains('on'))A.swdlg({dataset:{e:ei,s:si}});else render()},
+ swreset:()=>{const a=S.active;if(a.sw){a.sw={...a.sw,acc:0,start:null,hit:false};save()}if($('#ov').classList.contains('on')&&a.sw)A.swdlg({dataset:{e:a.sw.ei,s:a.sw.si}});else render()},
+ swtake:el=>{const a=S.active;swStop(a);const ei=+el.dataset.e,si=+el.dataset.s;if(a.sw&&a.sw.acc)a.ex[ei].sets[si].r=swVal(a.ex[ei],a.sw.acc);save();closeDlg(false);render()},
+ swdlg:el=>{const a=S.active,ei=+el.dataset.e,e=a.ex[ei];let si=el.dataset.s!=null?+el.dataset.s:e.sets.findIndex(x=>!x.done);if(si<0)si=e.sets.length-1;openDlg('<h3 style="margin:0 0 8px">'+esc(exName(e.ex))+' · '+t('set_of',si+1,e.sets.length)+'</h3>'+swBlock(a,ei,si,true)+'<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="dlgno">'+t('close')+'</button></div>')},
+ gdone:()=>{const c=cursor(S.active);if(!c||c.warm)return;if(S.active.sw&&S.active.sw.start){swStop(S.active);const g=$('#gr');if(g)g.value=S.active.ex[c.ei].sets[c.si].r}const x=S.active.ex[c.ei].sets[c.si];const w=num($('#gw').value),r=num($('#gr').value);if(w!=null)x.w=w;if(r!=null)x.r=r;completeSet(c.ei,c.si);save();render();window.scrollTo(0,0)},
  gstep:el=>{const id=el.dataset.f==='w'?'#gw':'#gr',inp=$(id),cur=num(inp.value)??num(inp.placeholder)??0;let v=Math.max(0,Math.round((cur+(+el.dataset.d))*100)/100);inp.value=v;inp.dispatchEvent(new Event('change',{bubbles:true}))},
  gskip:()=>{const a=S.active,c=cursor(a);if(!c||c.warm)return;for(const x of a.ex[c.ei].sets)if(!x.done)x.skip=true;a.rest=null;save();render()},
  radd:el=>{const r=S.active&&S.active.rest;if(r){r.end+=(+el.dataset.d)*1000;r.total=Math.max(r.total,(r.end-Date.now())/1000);save()}},
  rskip:()=>{if(S.active){S.active.rest=null;save();render()}},
  wtoggle:()=>{const w=S.active.warm;if(w.end){w.left=Math.max(0,(w.end-Date.now())/1000);w.end=null}else{w.end=Date.now()+w.left*1000;wake()}save();render()},
  wmin:el=>{const w=S.active.warm,d=+el.dataset.d;w.min=Math.max(1,w.min+d);if(w.end)w.end+=d*60000;else w.left=Math.max(0,w.left+d*60);save();render()},
- wdone:()=>{const w=S.active.warm;w.done=true;w.end=null;save();render();window.scrollTo(0,0)},
+ wdone:()=>{const w=S.active.warm;w.done=true;(S.active.hist=S.active.hist||[]).push({warm:1});w.end=null;save();render();window.scrollTo(0,0)},
  addset:el=>{const e=S.active.ex[+el.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?.w??null,r:null,done:false});save();render()},
  delset:el=>{const e=S.active.ex[+el.dataset.e];if(e.sets.length>1)e.sets.pop();save();render()},
  exup:el=>{const i=+el.dataset.e,l=S.active.ex;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];save();render()}},
@@ -943,10 +980,10 @@ const A={
  planback:()=>{ui.editPlan=null;render()},
  tlv:el=>{ui.tlv=el.dataset.k;render()},
  pmv:el=>{const i=+el.dataset.i,j=i+(+el.dataset.d),l=S.plans;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];save();render()},
- pup:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];render()}},
- pdn:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];render()}},
+ pup:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];ui.editPlan.items=cardioFirst(l);render()}},
+ pdn:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];ui.editPlan.items=cardioFirst(l);render()}},
  pdel:el=>{ui.editPlan.items.splice(+el.dataset.i,1);render()},
- plansave:()=>{const p=ui.editPlan,i=S.plans.findIndex(x=>x.id===p.id);if(i<0)S.plans.push(p);else S.plans[i]=p;ui.editPlan=null;save();toast(t('plan_saved'));render()},
+ plansave:()=>{const p=ui.editPlan;p.items=cardioFirst(p.items);const i=S.plans.findIndex(x=>x.id===p.id);if(i<0)S.plans.push(p);else S.plans[i]=p;ui.editPlan=null;save();toast(t('plan_saved'));render()},
  plandel:async()=>{if(await ask(t('del_plan_q'),t('delete'))){S.plans=S.plans.filter(x=>x.id!==ui.editPlan.id);ui.editPlan=null;save();render()}},
  grp:el=>{ui.grp=el.dataset.g;render()},
  showall:()=>{ui.showAll=!ui.showAll;render()},
@@ -994,8 +1031,8 @@ document.addEventListener('change',e=>{const tg=e.target;
  if(tg.dataset.pi){const [i,f]=tg.dataset.pi.split(',');ui.editPlan.items[+i][f]=f==='reps'?tg.value:(num(tg.value)??0);const pd=$('#pdur');if(pd)pd.innerHTML=pdurHtml(ui.editPlan);return}
  if(tg.dataset.pf){ui.editPlan[tg.dataset.pf]=tg.value||undefined;return}
  if(tg.id==='langSel'||tg.id==='langSel2'){S.settings.lang=tg.value;save();setLang(tg.value);render();return}
- if(tg.id==='addEx'&&tg.value){S.active.ex.push(mkEntry({ex:tg.value,sets:goal().sets,reps:goal().reps,rest:S.settings.rest}));save();render();return}
- if(tg.id==='planAdd'&&tg.value){const g=goal();ui.editPlan.items.push({ex:tg.value,sets:g.sets,reps:g.reps,rest:g.rest});render();return}
+ if(tg.id==='addEx'&&tg.value){const en=mkEntry({ex:tg.value,sets:goal().sets,reps:goal().reps,rest:S.settings.rest});if(exById(tg.value)?.kind==='c'){en.sets=[en.sets[0]];S.active.ex.unshift(en)}else S.active.ex.push(en);save();render();return}
+ if(tg.id==='planAdd'&&tg.value){const g=goal();ui.editPlan.items=cardioFirst([...ui.editPlan.items,{ex:tg.value,sets:g.sets,reps:g.reps,rest:g.rest}]);render();return}
  if(tg.id==='statEx'){ui.statEx=tg.value;render();return}
  if(tg.id==='eqMode'){setEq(tg.value);save();return}
  if(tg.id==='wnote'){S.active.note=tg.value;save()}});

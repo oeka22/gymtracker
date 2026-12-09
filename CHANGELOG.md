@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.0 – 09.12.2026
+- Stoppuhr für Übungen auf Zeit (z. B. Plank) und Cardio: im geführten Modus direkt im Satz, in der Listenansicht über „⏱ Stoppuhr“. Beim Stoppen wird die Zeit eingetragen, beim Erreichen des Ziels gibt es einen Ton.
+- Versehentlich erledigte Sätze und das Aufwärmen lassen sich mit Sicherheitsabfrage zurücknehmen; die Werte werden gelöscht und der Satz startet neu.
+- Cardio-Übungen (z. B. Ergometer) stehen in Plänen und im Training immer an erster Stelle.
+
 ## 1.5.0 – 09.12.2026
 - Neuer Standardplan „2-Tage Oberkörper-Fokus“: Bauch in jedem Training, Beine nur mit zwei Geräten pro Training (Aufwärmlauf deckt den Rest ab).
 - Standardprogramme nach Kategorie Anfänger, Normal, Profi; Kategorie als Abzeichen an jedem Plan, im Plan-Editor änderbar.
