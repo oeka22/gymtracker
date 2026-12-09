@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.8.0 – 10.12.2026
+- Training als Plan speichern: Nach einem Training ohne Plan oder mit Änderungen gegenüber dem Plan (Übungen, Reihenfolge, Sätze, Pausen) bietet die App an, daraus einen neuen Plan zu machen oder den bestehenden Plan zu aktualisieren. Im Verlauf geht das jederzeit über „Als Plan speichern“.
+- Beispieldaten nicht mehr auf der Startseite, sondern zugeklappt unter „Daten“; bereits geladene Beispieldaten lassen sich dort mit einem Knopf entfernen.
+
 ## 1.7.0 – 09.12.2026
 - Signal am Ende von Pause, Aufwärmen und Stoppuhr-Ziel überarbeitet: Ton über ein Audio-Element (auf dem iPhone auch im Lautlos-Modus), Ersatz-Ton, stärkere Vibration (wo das Gerät es kann) und rotes Aufblinken des Bildschirms. Ton und Vibration getrennt abschaltbar, Knopf „Ton & Vibration testen“.
 - Bildschirm bleibt nach einem App-Wechsel wieder wach.
