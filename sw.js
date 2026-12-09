@@ -1,5 +1,5 @@
 // Offline-Cache für GymTracker. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'gymtracker-v7';
+const VERSION = 'gymtracker-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

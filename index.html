@@ -156,6 +156,10 @@ ol.pl{margin:10px 0 0;padding-inline-start:22px}
 {
 /* Übersetzungen: [de, en, tr, es, ar] */
 const T={
+rescue_title:['Hier ist etwas schiefgelaufen','Something went wrong here','Burada bir şeyler ters gitti','Algo ha salido mal','حدث خطأ هنا'],
+rescue_txt:['Deine Daten sind noch da. Sichere sie zuerst mit einem Backup und lade dann die Ansicht neu.','Your data is still there. Back it up first, then reload the view.','Verilerin hâlâ duruyor. Önce yedek al, sonra görünümü yeniden yükle.','Tus datos siguen ahí. Haz primero una copia y luego recarga la vista.','بياناتك ما زالت موجودة. احفظ نسخة احتياطية أولاً ثم أعد تحميل العرض.'],
+rescue_reload:['Neu laden','Reload','Yeniden yükle','Recargar','إعادة التحميل'],
+rescue_drop:['Laufendes Training verwerfen','Discard running workout','Devam eden antrenmanı sil','Descartar entreno en curso','تجاهل التمرين الجاري'],
 sw_title:['Stoppuhr','Stopwatch','Kronometre','Cronómetro','ساعة الإيقاف'],
 sw_stop:['Stopp','Stop','Durdur','Parar','إيقاف'],
 sw_reset:['Zurücksetzen','Reset','Sıfırla','Reiniciar','تصفير'],
@@ -593,8 +597,8 @@ function migrate(){const f=fresh().settings;S.settings={...f,...S.settings,warm:
  const have=new Set(S.exercises.map(e=>e.id));for(const [id,name,group,equip,kind] of PRE)if(!have.has(id))S.exercises.push({id,name,group,equip,kind,setup:'',notes:''});
  if(S.active&&!S.active.mode)S.active.mode='list';
  for(const pl of S.plans||[])pl.items=cardioFirst(pl.items)}
-function cardioFirst(items){const c=[],o=[];for(const i of items||[])(exById(i.ex)?.kind==='c'?c:o).push(i);return c.concat(o)}
-migrate();
+function cardioFirst(items){const c=[],o=[];for(const i of items||[]){const e=(S.exercises||[]).find(x=>x.id===i.ex);(e&&e.kind==='c'?c:o).push(i)}return c.concat(o)}
+try{migrate()}catch(err){console.error('migrate',err)}
 const ui={view:'training',editPlan:null,editEx:null,q:'',grp:'',statEx:null,open:{},showAll:false};
 
 function setLang(l){lang=LI[l]!=null?l:'de';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#langSel').value=lang;
@@ -932,7 +936,10 @@ function vData(){
 
 /* ---------- Rendern & Navigation ---------- */
 const VIEWS={training:vTraining,plaene:vPlans,uebungen:vExercises,verlauf:vHistory,statistik:vStats,profil:vProfile,daten:vData};
-function render(){const m=$('#main');m.innerHTML=(VIEWS[ui.view]||vTraining)();for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.t===ui.view);if(ui.view==='statistik'){drawCharts();calc()}}
+function render(){const m=$('#main');try{m.innerHTML=(VIEWS[ui.view]||vTraining)();for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.t===ui.view);if(ui.view==='statistik'){drawCharts();calc()}}catch(err){console.error(err);rescue(err)}}
+function rescue(err){const tt=(k,d)=>{try{return t(k)}catch(e){return d}};
+ $('#main').innerHTML='<section class="card" style="border-color:var(--red)"><h2>'+esc(tt('rescue_title','Hier ist etwas schiefgelaufen'))+'</h2><p>'+esc(tt('rescue_txt','Deine Daten sind noch da. Sichere sie zuerst mit einem Backup und lade dann die Ansicht neu.'))+'</p><p class="mut sm" style="font-family:monospace;overflow-wrap:anywhere">'+esc(String(err&&err.message||err))+'</p><div class="row"><button class="btn pri" data-act="backup">'+esc(tt('backup_dl','Backup herunterladen'))+'</button><button class="btn" data-act="copybk">'+esc(tt('backup_copy','Backup kopieren'))+'</button><button class="btn" data-act="reload">'+esc(tt('rescue_reload','Neu laden'))+'</button>'+(S&&S.active?'<button class="btn dang" data-act="dropactive">'+esc(tt('rescue_drop','Laufendes Training verwerfen'))+'</button>':'')+'</div></section>'}
+window.addEventListener('error',e=>{if(!$('#main').innerHTML.trim())rescue(e.error||e.message)});
 function go(v){if(location.hash!=='#'+v)location.hash=v;else{ui.view=v;render()}window.scrollTo(0,0)}
 function route(){const v=location.hash.slice(1);ui.view=VIEWS[v]?v:'training';render()}
 window.addEventListener('hashchange',route);
@@ -1019,6 +1026,8 @@ const A={
  pasteload:()=>loadBackup($('#pasteIn').value),
  reset:async()=>{if(await ask(t('reset_q'),t('reset_all'))){const l=S.settings.lang;S=fresh();S.settings.lang=l;ui.editEx=ui.editPlan=null;save();go('training')}},
  demo:()=>{loadDemo();save();toast(t('demo_loaded'));render()},
+ reload:()=>location.reload(),
+ dropactive:async()=>{if(await ask(t('cancel_q'),t('discard'))){S.active=null;save();location.hash='training';render()}},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act]){e.preventDefault();A[b.dataset.act](b,e)}});
 document.addEventListener('change',e=>{const tg=e.target;
@@ -1082,7 +1091,7 @@ async function push(){if(!cloud.col)return;if(cloud.busy){cloud.again=true;retur
  for(const k in docs)cloud.last[k]=JSON.stringify(docs[k]);cloud.col=col;await push();if(ui.view==='daten')render()}
  catch(e){setSync(t('sync_local'))}})();
 
-setLang(S.settings.lang||autoLang());
+try{setLang(S.settings.lang||autoLang())}catch(err){console.error(err)}
 route();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

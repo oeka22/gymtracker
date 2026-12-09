@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.1 – 09.12.2026
+- Fehler behoben: Nach dem Anlegen eines Plans blieb die App beim nächsten Öffnen oder Neuladen leer (Ladereihenfolge beim Sortieren der Cardio-Übungen). Vorhandene Daten bleiben erhalten, Browserdaten müssen nicht gelöscht werden.
+- Sicherheitsnetz: Tritt beim Anzeigen ein Fehler auf, erscheint statt einer leeren Seite eine Hilfeseite mit „Backup herunterladen“, „Neu laden“ und „Laufendes Training verwerfen“.
+
 ## 1.6.0 – 09.12.2026
 - Stoppuhr für Übungen auf Zeit (z. B. Plank) und Cardio: im geführten Modus direkt im Satz, in der Listenansicht über „⏱ Stoppuhr“. Beim Stoppen wird die Zeit eingetragen, beim Erreichen des Ziels gibt es einen Ton.
 - Versehentlich erledigte Sätze und das Aufwärmen lassen sich mit Sicherheitsabfrage zurücknehmen; die Werte werden gelöscht und der Satz startet neu.

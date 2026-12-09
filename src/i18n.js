@@ -1,5 +1,9 @@
 /* Übersetzungen: [de, en, tr, es, ar] */
 const T={
+rescue_title:['Hier ist etwas schiefgelaufen','Something went wrong here','Burada bir şeyler ters gitti','Algo ha salido mal','حدث خطأ هنا'],
+rescue_txt:['Deine Daten sind noch da. Sichere sie zuerst mit einem Backup und lade dann die Ansicht neu.','Your data is still there. Back it up first, then reload the view.','Verilerin hâlâ duruyor. Önce yedek al, sonra görünümü yeniden yükle.','Tus datos siguen ahí. Haz primero una copia y luego recarga la vista.','بياناتك ما زالت موجودة. احفظ نسخة احتياطية أولاً ثم أعد تحميل العرض.'],
+rescue_reload:['Neu laden','Reload','Yeniden yükle','Recargar','إعادة التحميل'],
+rescue_drop:['Laufendes Training verwerfen','Discard running workout','Devam eden antrenmanı sil','Descartar entreno en curso','تجاهل التمرين الجاري'],
 sw_title:['Stoppuhr','Stopwatch','Kronometre','Cronómetro','ساعة الإيقاف'],
 sw_stop:['Stopp','Stop','Durdur','Parar','إيقاف'],
 sw_reset:['Zurücksetzen','Reset','Sıfırla','Reiniciar','تصفير'],
