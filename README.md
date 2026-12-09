@@ -1,0 +1,66 @@
+# GymTracker – Trainingstagebuch
+
+Eine Web-App für Krafttraining, Gewichtheben und Bodybuilding. Sie führt dich Schritt für Schritt durchs Training: erst Aufwärmen, dann Satz für Satz mit automatischem Pausen-Countdown. Alles läuft im Browser, ohne Anmeldung und ohne Server, und lässt sich auf dem Handy wie eine App installieren. Sie funktioniert auch offline im Studio.
+
+**Sprachen:** Deutsch · English · Türkçe · Español · العربية
+
+| Start | Geführtes Training | Pause | Pläne | Statistik |
+|---|---|---|---|---|
+| ![Start](docs/start.png) | ![Training](docs/training.png) | ![Pause](docs/pause.png) | ![Pläne](docs/plaene.png) | ![Statistik](docs/statistik.png) |
+
+<sub>Screenshots mit Beispieldaten.</sub>
+
+## Funktionen
+
+- **Geführtes Training:** Aufwärm-Countdown (Standard: 15 Minuten Laufband), danach jeder Satz mit großen ± Feldern für Gewicht und Wiederholungen. „Satz erledigt“ startet sofort die Pause, mit Countdown-Ring, Ton und Vibration. Zwischen den Übungen gibt es eine eigene, längere Pause, und das nächste Gerät wird angezeigt. Wer lieber eine Tabelle hat, schaltet auf die Listenansicht.
+- **Standardprogramme:** Ganzkörper A/B, 3er-Split (Brust & Bizeps · Rücken, Schultern & Trizeps · Beine & Bauch), 4er-Split, Ober-/Unterkörper sowie Push/Pull/Beine. Sätze, Wiederholungen und Pausen richten sich nach dem Ziel.
+- **Ziele:** Muskelaufbau, Maximalkraft, Fitness & Gesundheit, Fettabbau, Kraftausdauer. Dazu Richtwerte für Kalorien und Protein und eine Steigerungsempfehlung bei jedem Satz.
+- **Dauer je Programm:** geschätzt aus Aufwärmen, Sätzen, Pausen, Gerätewechsel und einem einstellbaren Zeitpuffer; während des Trainings als „noch ca. …“.
+- **Geräte:** 52 Übungen mit gezeichneten Geräteabbildungen. Eigenes Foto vom Gerät, Geräteeinstellung (z. B. „Sitz 4“) und Notizen sind möglich. Freihanteln lassen sich ausblenden („nur Maschinen & Seilzug“); die App ersetzt sie dann automatisch.
+- **Fortschritt:** Verlauf, geschätztes Maximalgewicht (1RM), Volumen pro Woche, Sätze pro Muskelgruppe, Körpergewicht, Bestwerte, 1RM- und Scheibenrechner.
+- **Daten:** gespeichert im Browser (localStorage). Backup als JSON-Datei, Wiederherstellung, CSV-Export der Sätze.
+
+## Benutzen
+
+Nach dem Veröffentlichen (siehe unten) ist die App unter `https://<dein-name>.github.io/gymtracker/` erreichbar.
+
+**Auf dem Handy installieren**
+- Android (Chrome): Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
+- iPhone (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
+
+> **Wichtig:** Die Daten liegen nur in dem Browser, in dem du trainierst. Mach ab und zu unter **Daten → Backup herunterladen** eine Sicherung. Mit „Backup laden“ ziehst du die Daten auf ein anderes Gerät um.
+
+## Auf GitHub veröffentlichen
+
+1. Neues Repository anlegen, z. B. `gymtracker`, und diesen Ordner hochladen (oder per `git push`).
+2. Im Repository: **Settings → Pages → Build and deployment → Source: „GitHub Actions“**.
+3. Fertig. Bei jedem Push auf `main` baut der Workflow `.github/workflows/pages.yml` die App und veröffentlicht sie. Den Fortschritt siehst du unter **Actions**.
+
+## Entwicklung
+
+Die App ist eine einzige HTML-Datei ohne Abhängigkeiten. Bearbeitet werden die Quellen in `src/`:
+
+| Datei | Inhalt |
+|---|---|
+| `src/app.html` | Oberfläche, Logik, Styles |
+| `src/i18n.js` | alle Texte in 5 Sprachen (`[de, en, tr, es, ar]`) und Übungsnamen |
+| `build.py` | setzt beides zu `index.html` zusammen |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installierbarkeit und Offline-Modus |
+
+```bash
+python3 build.py                 # baut index.html
+python3 -m http.server 8000      # dann http://localhost:8000 öffnen
+python3 build.py --artifact      # Variante ohne PWA-Teile (dist/)
+```
+
+Nach Änderungen, die Nutzer sofort bekommen sollen, in `sw.js` die Konstante `VERSION` erhöhen.
+
+**Neue Sprache:** in `src/i18n.js` jedem Eintrag eine Spalte anhängen und in `src/app.html` die Tabellen `LI`/`LOC` sowie die Sprachauswahl ergänzen.
+
+## Hinweise
+
+Kalorien-, Protein- und Trainingsempfehlungen sind grobe Richtwerte und ersetzen keine ärztliche oder trainerische Beratung. Die Geräteabbildungen sind vereinfachte Symbole.
+
+## Lizenz
+
+[MIT](LICENSE)

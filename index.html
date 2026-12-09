@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymTracker Trainingstagebuch</title>
+<meta name="claude:search" content="Ein mehrsprachiges Trainingstagebuch für Krafttraining, Gewichtheben und Bodybuilding (Deutsch, Englisch, Türkisch, Spanisch, Arabisch). Ein geführter Modus leitet Schritt für Schritt durch Aufwärmen, Sätze und Pausen mit Countdown; dazu Standard-Splitpläne, Übungen mit Gerätefoto oder gezeichneter Geräteabbildung, Dauerschätzung je Plan, Fortschrittsdiagramme sowie Backup und Wiederherstellung. Eisengrau mit Wettkampf-Rot, ähnlich wie Strong oder Hevy.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#212428">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GymTracker">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kurz, kumpelhaft-sachlich wie ein guter Trainer; nichts Überflüssiges zwischen zwei Sätzen.
+   IDEA: das Trainingsbuch aus Eisen (GymTracker) – jede Einheit lädt eine Scheibe auf die Wochenstange; der Trainer führt Satz für Satz.
+   PICTURE: im Training das Gerät groß, darunter Gewicht und Wiederholungen; in der Pause ein großer Countdown-Ring.
+   COLOUR and TYPE: Kreide-Weiß / Eisengrau, Wettkampf-Rot als Akzent, Scheiben-Blau als Stütze; Barlow Condensed + Barlow (+ Noto Sans Arabic).
+   LAYOUT: eine Spalte bis 760px, unten feste Navigation für das Handy im Studio; RTL für Arabisch. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#111214);--card:light-dark(#fff,#1b1d20);--ink:light-dark(#16181b,#ecebe7);--mut:light-dark(#5c6168,#9ba1a8);--line:light-dark(#dddbd5,#2d3035);--chip:light-dark(#ebeae5,#25282c);--red:light-dark(#c41f29,#ff5d62);--redbg:light-dark(#fbe9ea,#3a1b1d);--blue:light-dark(#1b54ad,#7aa7ff);--iron:light-dark(#212428,#0a0b0c);--ok:light-dark(#1d7a46,#5fd08f);--hf:"Barlow Condensed","Noto Sans Arabic",Barlow,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--hf);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:30px}h3{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:transparent}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.icon{width:44px;padding:0}.btn.dang{color:var(--red)}
+.mut{color:var(--mut)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--iron);color:#f3f2ee;padding:12px max(4vw,16px);display:flex;align-items:center;gap:10px}
+.top h1{font-size:30px;flex:1}.top h1 span{color:#ff5d62}
+.top .btn{background:transparent;color:#f3f2ee;border-color:#3b3f45}
+.top select{width:auto;min-height:36px;padding:4px 8px;background:transparent;color:#f3f2ee;border-color:#3b3f45;font-size:14px}
+.top select option{color:#16181b}
+.sync{font-size:13px;color:#b9bdc3}
+@media(max-width:560px){.sync{display:none}}
+main{max-width:760px;margin:0 auto;padding:18px 16px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;font-weight:500;min-height:44px}label.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.eq .chip[aria-pressed=false]{background:transparent;color:var(--mut);text-decoration:line-through}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:700 clamp(24px,6vw,32px)/1 var(--hf);white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+@media(max-width:520px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.empty{text-align:center;padding:28px 12px;color:var(--mut)}
+</style>
+<header class="top">
+  <h1>Gym<span>Tracker</span></h1>
+  <div class="sync" id="sync"></div>
+  <select id="langSel" aria-label="Sprache / Language"><option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="es">ES</option><option value="ar">عربي</option></select>
+  <button class="btn sm" data-act="go" data-v="daten" id="dataBtn">Daten</button>
+</header>
+
+<style>
+.bar{position:relative;height:120px;margin:6px 0 4px}.bar svg{width:100%;height:100%;display:block}
+.week{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.week b{font:700 44px/1 var(--hf);direction:ltr}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.exh{display:flex;gap:12px;padding:12px 12px 8px;align-items:flex-start}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--chip);display:grid;place-items:center;overflow:hidden}.thumb svg{width:100%;height:100%;display:block}
+.ill{background:var(--chip);border-radius:12px;padding:10px 6px}.ill svg{width:100%;max-height:220px;display:block}
+.photo{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--chip);display:block}
+.exh h3{font-size:22px}
+.hint{font-size:14px;color:var(--mut);margin-top:2px}
+.sug{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;background:var(--redbg);color:var(--red);border-radius:8px;padding:3px 8px}
+table{width:100%;border-collapse:collapse}
+.sets td,.sets th{padding:4px 6px;text-align:center}.sets th{font-size:13px;color:var(--mut);font-weight:600}
+.sets td:first-child{width:34px;font-weight:700;color:var(--mut)}
+.sets input{text-align:center;padding:8px 4px}
+.sets tr.done input{background:light-dark(#e8f4ec,#16271d);border-color:var(--ok)}
+.chkb{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:18px}
+.done .chkb{background:var(--ok);border-color:var(--ok);color:#fff}
+.exf{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 12px}
+.timer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--iron);color:#fff;padding:10px 16px;display:none;align-items:center;gap:10px;z-index:20}
+.timer.on{display:flex}.timer b{font:700 30px/1 var(--hf);min-width:70px;direction:ltr}
+.timer .prog{flex:1;height:6px;background:#3a3e44;border-radius:3px;overflow:hidden}.timer .prog i{display:block;height:100%;background:#ff5d62}
+.timer .btn{background:transparent;color:#fff;border-color:#454a51}
+/* geführter Modus */
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gprog{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:0 0 14px}.gprog i{display:block;height:100%;background:var(--red);transition:width .4s}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.gcard h2{font-size:34px;margin:12px 0 4px}
+.gset{font:700 22px/1.2 var(--hf);color:var(--red);margin:6px 0 2px}
+.gin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.gin label{text-align:center}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;margin-top:6px;direction:ltr}
+.step button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-size:22px;font-weight:700;cursor:pointer}
+.step input{font:700 30px/1 var(--hf);text-align:center;min-height:56px;padding:4px}
+.xl{min-height:64px;font-size:22px;width:100%;border-radius:14px}
+.ring{position:relative;width:min(230px,56vw);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(54px,16vw,76px)/1 var(--hf);direction:ltr}
+.gpic .ill svg,.gpic .photo{max-height:200px}.gcard>.gpic .ill svg,.gcard>.gpic .photo{max-height:130px}.gcard>.gpic .ill{padding:4px}
+</style>
+<main id="main"></main>
+<div class="timer" id="timer"><b id="tleft">0:00</b><div class="prog"><i id="tprog"></i></div><button class="btn sm" data-act="radd" data-d="-15">−15</button><button class="btn sm" data-act="radd" data-d="15">+15</button><button class="btn sm" data-act="rskip">✕</button></div>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:21}
+nav.tabs a{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:600;text-align:center;line-height:1.1}
+nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(10,11,12,.55);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
+.ov.on{display:flex}.dlg{background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+@media(min-width:600px){.ov{align-items:center}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:50;display:none;max-width:90vw;text-align:center}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb i{display:block;height:14px;border-radius:3px;background:var(--blue)}.hb span:last-child{text-align:end;white-space:nowrap}
+.tpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.tpl:first-of-type{border-top:0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+ol.pl{margin:10px 0 0;padding-inline-start:22px}
+</style>
+<nav class="tabs" id="tabs">
+  <a href="#training" data-t="training"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg><span data-i="nav_training"></span></a>
+  <a href="#plaene" data-t="plaene"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-i="nav_plans"></span></a>
+  <a href="#uebungen" data-t="uebungen"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span data-i="nav_ex"></span></a>
+  <a href="#verlauf" data-t="verlauf"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="nav_hist"></span></a>
+  <a href="#statistik" data-t="statistik"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i="nav_stats"></span></a>
+  <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-i="nav_prof"></span></a>
+</nav>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="importIn" accept=".json,application/json" hidden>
+
+<script>
+{
+/* Übersetzungen: [de, en, tr, es, ar] */
+const T={
+dur_est:['ca. {0}','approx. {0}','yakl. {0}','aprox. {0}','حوالي {0}'],
+dur_break:['Aufwärmen {0} · Sätze {1} · Pausen {2} · Puffer {3}','Warm-up {0} · sets {1} · rest {2} · buffer {3}','Isınma {0} · setler {1} · dinlenme {2} · tampon {3}','Calentamiento {0} · series {1} · descansos {2} · margen {3}','الإحماء {0} · المجموعات {1} · الراحة {2} · احتياط {3}'],
+st_buffer:['Zeitpuffer (%)','Time buffer (%)','Zaman tamponu (%)','Margen de tiempo (%)','هامش الوقت (٪)'],
+buf_hint:['Die Dauer rechnet pro Satz etwa 4 Sekunden je Wiederholung plus 20 Sekunden zum Einrichten, dazu alle Pausen, 1 Minute Gerätewechsel pro Übung und den Zeitpuffer.','The estimate counts about 4 seconds per rep plus 20 seconds of setup per set, all rest periods, 1 minute per exercise to change equipment, plus the time buffer.','Süre; set başına tekrar başına yaklaşık 4 saniye ve 20 saniye hazırlık, tüm dinlenmeler, egzersiz başına 1 dakika alet değişimi ve zaman tamponuyla hesaplanır.','La estimación cuenta unos 4 segundos por repetición más 20 segundos de preparación por serie, todos los descansos, 1 minuto por ejercicio para cambiar de aparato y el margen de tiempo.','يُحسب الوقت بنحو 4 ثوانٍ لكل تكرار مع 20 ثانية تجهيز لكل مجموعة، وكل فترات الراحة، ودقيقة لتغيير الجهاز لكل تمرين، إضافة إلى هامش الوقت.'],
+remaining:['noch ca. {0}','about {0} left','yakl. {0} kaldı','quedan aprox. {0}','متبقٍ حوالي {0}'],
+nav_training:['Training','Workout','Antrenman','Entreno','التمرين'],
+nav_plans:['Pläne','Plans','Planlar','Planes','الخطط'],
+nav_ex:['Übungen','Exercises','Egzersizler','Ejercicios','التمارين'],
+nav_hist:['Verlauf','History','Geçmiş','Historial','السجل'],
+nav_stats:['Statistik','Stats','İstatistik','Estadísticas','الإحصاءات'],
+nav_prof:['Profil','Profile','Profil','Perfil','الملف'],
+data:['Daten','Data','Veriler','Datos','البيانات'],
+sync_local:['Lokal gespeichert','Saved on this device','Bu cihazda kayıtlı','Guardado en este dispositivo','محفوظ على هذا الجهاز'],
+sync_conn:['Verbinde …','Connecting …','Bağlanıyor …','Conectando …','جارٍ الاتصال …'],
+sync_ok:['Synchronisiert {0}','Synced {0}','Senkronize {0}','Sincronizado {0}','تمت المزامنة {0}'],
+sync_full:['Cloud-Speicher voll – Backup nutzen','Cloud storage full – use a backup','Bulut alanı dolu – yedek al','Almacenamiento lleno: usa una copia','التخزين ممتلئ – استخدم نسخة احتياطية'],
+store_full:['Gerätespeicher voll – bitte Backup machen und alte Fotos entfernen','Device storage full – make a backup and remove old photos','Cihaz hafızası dolu – yedek al ve eski fotoğrafları sil','Memoria llena: haz una copia y borra fotos antiguas','ذاكرة الجهاز ممتلئة – احفظ نسخة واحذف الصور القديمة'],
+this_week:['Diese Woche','This week','Bu hafta','Esta semana','هذا الأسبوع'],
+goal_line:['Ziel: {0} · {1}× pro Woche','Goal: {0} · {1}× per week','Hedef: {0} · haftada {1}×','Objetivo: {0} · {1}× por semana','الهدف: {0} · {1} مرات أسبوعياً'],
+week_done:['Wochenziel geschafft. Gut gemacht – Erholung zählt mit.','Weekly goal reached. Well done – rest counts too.','Haftalık hedef tamam. Harika – dinlenmek de antrenmanın parçası.','Objetivo semanal cumplido. ¡Bien hecho! El descanso también cuenta.','تم تحقيق هدف الأسبوع. أحسنت – الراحة جزء من التمرين.'],
+week_hint:['Jedes Training lädt eine Scheibe auf die Stange.','Every workout loads a plate onto the bar.','Her antrenman bara bir plaka ekler.','Cada entreno carga un disco en la barra.','كل تمرين يضيف قرصاً إلى البار.'],
+week_aria:['{0} von {1} Trainings diese Woche','{0} of {1} workouts this week','Bu hafta {1} antrenmandan {0}','{0} de {1} entrenos esta semana','{0} من {1} تمارين هذا الأسبوع'],
+lets_go:['Los geht’s','Let’s go','Haydi başlayalım','Vamos','لنبدأ'],
+lets_go_txt:['Sag mir kurz dein Ziel, dann stelle ich dir passende Pläne zusammen. Alles lässt sich später ändern.','Tell me your goal and I’ll put together matching plans. You can change everything later.','Hedefini söyle, sana uygun planları hazırlayayım. Her şey sonradan değiştirilebilir.','Dime tu objetivo y preparo planes adecuados. Todo se puede cambiar después.','أخبرني بهدفك وسأجهز لك خططاً مناسبة. يمكنك تغيير كل شيء لاحقاً.'],
+goal:['Ziel','Goal','Hedef','Objetivo','الهدف'],
+level:['Erfahrung','Experience','Deneyim','Experiencia','الخبرة'],
+days_week:['Trainingstage pro Woche','Training days per week','Haftalık antrenman günü','Días de entreno por semana','أيام التمرين أسبوعياً'],
+equipment:['Geräte','Equipment','Ekipman','Equipamiento','الأجهزة'],
+eq_all:['Alle Geräte inkl. Freihanteln','All equipment incl. free weights','Serbest ağırlıklar dahil tüm ekipman','Todo, incluidas pesas libres','كل الأجهزة مع الأوزان الحرة'],
+eq_nofree:['Erst ohne Freihanteln: nur Maschinen & Seilzug','No free weights yet: machines & cables only','Şimdilik serbest ağırlık yok: sadece makine ve kablo','Sin pesas libres por ahora: solo máquinas y poleas','بدون أوزان حرة حالياً: أجهزة وكابل فقط'],
+make_plans:['Pläne erstellen','Create plans','Plan oluştur','Crear planes','إنشاء الخطط'],
+no_plan:['Ohne Plan trainieren','Train without a plan','Plansız antrenman','Entrenar sin plan','تمرّن بدون خطة'],
+demo:['Beispieldaten laden','Load sample data','Örnek veri yükle','Cargar datos de ejemplo','تحميل بيانات تجريبية'],
+demo_loaded:['Beispieldaten geladen','Sample data loaded','Örnek veriler yüklendi','Datos de ejemplo cargados','تم تحميل البيانات التجريبية'],
+start_training:['Training starten','Start workout','Antrenmanı başlat','Empezar entreno','ابدأ التمرين'],
+free_training:['Freies Training','Free workout','Serbest antrenman','Entreno libre','تمرين حر'],
+next_up:['als Nächstes','up next','sıradaki','siguiente','التالي'],
+n_ex:['{0} Übungen','{0} exercises','{0} egzersiz','{0} ejercicios','{0} تمارين'],
+last_on:['zuletzt {0}','last {0}','son {0}','último {0}','آخر مرة {0}'],
+never:['noch nie','never','henüz yok','nunca','لم يتم بعد'],
+start:['Start','Start','Başla','Empezar','ابدأ'],
+tip_goal:['Tipp für dein Ziel','Tip for your goal','Hedefin için ipucu','Consejo para tu objetivo','نصيحة لهدفك'],
+recent:['Zuletzt','Recent','Son antrenmanlar','Recientes','الأخيرة'],
+volume_kg:['{0} kg Volumen','{0} kg volume','{0} kg hacim','{0} kg de volumen','حجم {0} كغ'],
+repeat:['Wiederholen','Repeat','Tekrarla','Repetir','كرّر'],
+already_running:['Es läuft schon ein Training','A workout is already running','Zaten bir antrenman sürüyor','Ya hay un entreno en curso','هناك تمرين قيد التشغيل'],
+dur_m:['{0} Min.','{0} min','{0} dk','{0} min','{0} د'],
+dur_hh:['{0} Std.','{0} h','{0} sa','{0} h','{0} س'],
+dur_h:['{0} Std. {1} Min.','{0} h {1} min','{0} sa {1} dk','{0} h {1} min','{0} س {1} د'],
+step_of:['Schritt {0} von {1}','Step {0} of {1}','Adım {0}/{1}','Paso {0} de {1}','الخطوة {0} من {1}'],
+running_for:['seit {0}','for {0}','{0} süredir','desde hace {0}','منذ {0}'],
+list_view:['Liste','List','Liste','Lista','قائمة'],
+guide_view:['Geführt','Guided','Rehberli','Guiado','موجَّه'],
+end:['Beenden','Finish','Bitir','Terminar','إنهاء'],
+cancel:['Abbrechen','Cancel','İptal','Cancelar','إلغاء'],
+warmup:['Aufwärmen','Warm-up','Isınma','Calentamiento','الإحماء'],
+warm_txt:['{0} Minuten {1}: locker, bis du leicht schwitzt – sprechen sollte noch gehen.','{0} minutes on the {1}: easy pace until you break a light sweat – you should still be able to talk.','{0} dakika {1}: hafif terleyene kadar rahat tempo – konuşabiliyor olmalısın.','{0} minutos en {1}: ritmo suave hasta sudar un poco; deberías poder hablar.','{0} دقيقة على {1}: وتيرة خفيفة حتى تتعرق قليلاً – يجب أن تستطيع الكلام.'],
+timer_start:['Timer starten','Start timer','Zamanlayıcıyı başlat','Iniciar temporizador','ابدأ المؤقت'],
+timer_pause:['Anhalten','Pause','Duraklat','Pausar','إيقاف مؤقت'],
+done_next:['Erledigt – weiter','Done – next','Tamam – devam','Hecho – siguiente','تم – التالي'],
+warm_over:['Aufwärmen geschafft – jetzt die Muskeln','Warm-up done – now the muscles','Isınma tamam – şimdi kaslar','Calentamiento hecho: ahora los músculos','انتهى الإحماء – الآن العضلات'],
+set_of:['Satz {0} von {1}','Set {0} of {1}','Set {0}/{1}','Serie {0} de {1}','المجموعة {0} من {1}'],
+target:['Ziel: {0}','Target: {0}','Hedef: {0}','Objetivo: {0}','المستهدف: {0}'],
+setting:['Einstellung','Setting','Ayar','Ajuste','الضبط'],
+set_done:['Satz erledigt','Set done','Set tamam','Serie hecha','انتهت المجموعة'],
+skip_ex:['Übung überspringen','Skip exercise','Egzersizi atla','Saltar ejercicio','تخطَّ التمرين'],
+add_set:['+ Satz','+ Set','+ Set','+ Serie','+ مجموعة'],
+rem_set:['− Satz','− Set','− Set','− Serie','− مجموعة'],
+rest:['Pause','Rest','Dinlenme','Descanso','راحة'],
+rest_ex:['Pause bis zur nächsten Übung','Rest before the next exercise','Sonraki egzersize kadar dinlen','Descanso hasta el siguiente ejercicio','راحة قبل التمرين التالي'],
+next_set:['Als Nächstes: Satz {0} · {1}','Next: set {0} · {1}','Sıradaki: set {0} · {1}','Siguiente: serie {0} · {1}','التالي: المجموعة {0} · {1}'],
+next_ex:['Nächste Übung: {0}','Next exercise: {0}','Sonraki egzersiz: {0}','Siguiente ejercicio: {0}','التمرين التالي: {0}'],
+skip_rest:['Pause beenden','End rest','Dinlenmeyi bitir','Terminar descanso','إنهاء الراحة'],
+rest_over:['Pause vorbei – los geht’s','Rest over – let’s go','Dinlenme bitti – devam','Fin del descanso: ¡vamos!','انتهت الراحة – هيا'],
+all_done:['Alles geschafft!','All done!','Hepsi tamam!','¡Todo hecho!','أنجزت كل شيء!'],
+all_done_txt:['{0} Sätze in {1}. Speichere jetzt dein Training.','{0} sets in {1}. Save your workout now.','{1} içinde {0} set. Şimdi antrenmanını kaydet.','{0} series en {1}. Guarda ahora tu entreno.','{0} مجموعات في {1}. احفظ تمرينك الآن.'],
+save_training:['Training speichern','Save workout','Antrenmanı kaydet','Guardar entreno','احفظ التمرين'],
+warmup_sets:['Tipp: vorher 1–2 leichte Aufwärmsätze (ca. 50 % und 70 %).','Tip: do 1–2 light warm-up sets first (about 50% and 70%).','İpucu: önce 1–2 hafif ısınma seti (yakl. %50 ve %70).','Consejo: antes 1–2 series ligeras de calentamiento (aprox. 50 % y 70 %).','نصيحة: قم أولاً بمجموعة أو اثنتين خفيفتين (حوالي 50٪ و70٪).'],
+last_time:['Letztes Mal ({0}): {1}','Last time ({0}): {1}','Geçen sefer ({0}): {1}','Última vez ({0}): {1}','المرة الماضية ({0}): {1}'],
+first_time:['Erstes Mal: mit leichtem Gewicht die Technik finden.','First time: learn the movement with a light weight.','İlk kez: hafif ağırlıkla tekniği oturt.','Primera vez: aprende la técnica con poco peso.','أول مرة: تعلّم الأداء بوزن خفيف.'],
+sug_up:['Steigern: {0}','Go up: {0}','Artır: {0}','Sube: {0}','زد إلى: {0}'],
+sug_hold:['Gewicht halten, Wiederholungen festigen','Keep the weight, consolidate the reps','Ağırlığı koru, tekrarları oturt','Mantén el peso y afianza las repeticiones','حافظ على الوزن وثبّت التكرارات'],
+sug_rep:['Gleiches Gewicht, 1 Wdh. mehr anpeilen','Same weight, aim for 1 more rep','Aynı ağırlık, 1 tekrar fazlasını hedefle','Mismo peso, busca 1 repetición más','نفس الوزن، استهدف تكراراً إضافياً'],
+sug_c:['Vorschlag: 1–2 Minuten länger','Suggestion: 1–2 minutes longer','Öneri: 1–2 dakika daha uzun','Sugerencia: 1–2 minutos más','اقتراح: دقيقة أو دقيقتان أكثر'],
+sug_t:['Vorschlag: 5–10 Sekunden länger halten','Suggestion: hold 5–10 seconds longer','Öneri: 5–10 saniye daha uzun tut','Sugerencia: aguanta 5–10 segundos más','اقتراح: اثبت 5–10 ثوانٍ أكثر'],
+kg_extra:['kg Zusatz','kg extra','kg ek','kg de lastre','كغ إضافية'],
+sets_progress:['{0} von {1} Sätzen','{0} of {1} sets','{0}/{1} set','{0} de {1} series','{0} من {1} مجموعات'],
+th_set:['Satz','Set','Set','Serie','مجموعة'],
+pause_x:['Pause {0}','Rest {0}','Dinlenme {0}','Descanso {0}','راحة {0}'],
+up:['nach oben','move up','yukarı','subir','لأعلى'],
+down:['nach unten','move down','aşağı','bajar','لأسفل'],
+device:['Gerät','Equipment','Alet','Aparato','الجهاز'],
+remove:['Entfernen','Remove','Kaldır','Quitar','إزالة'],
+add_ex:['Übung hinzufügen','Add exercise','Egzersiz ekle','Añadir ejercicio','إضافة تمرين'],
+choose_ex:['Übung wählen …','Choose exercise …','Egzersiz seç …','Elige ejercicio …','اختر تمريناً …'],
+note:['Notiz zum Training','Workout note','Antrenman notu','Nota del entreno','ملاحظة التمرين'],
+note_ph:['Wie lief’s? Schlaf, Energie, Schmerzen …','How did it go? Sleep, energy, pain …','Nasıl geçti? Uyku, enerji, ağrı …','¿Qué tal? Sueño, energía, molestias …','كيف كان؟ النوم، الطاقة، الألم …'],
+check_set:['Satz abhaken','Tick off set','Seti işaretle','Marcar serie','علّم المجموعة'],
+discard_q:['Noch kein Satz erledigt. Training verwerfen?','No set done yet. Discard workout?','Henüz set yapılmadı. Antrenman silinsin mi?','Aún no has hecho ninguna serie. ¿Descartar entreno?','لم تُنجز أي مجموعة بعد. تجاهل التمرين؟'],
+discard:['Verwerfen','Discard','Sil','Descartar','تجاهل'],
+cancel_q:['Laufendes Training verwerfen? Erledigte Sätze gehen verloren.','Discard the running workout? Completed sets will be lost.','Devam eden antrenman silinsin mi? Yapılan setler kaybolur.','¿Descartar el entreno en curso? Se perderán las series hechas.','تجاهل التمرين الجاري؟ ستضيع المجموعات المنجزة.'],
+saved_training:['Training gespeichert','Workout saved','Antrenman kaydedildi','Entreno guardado','تم حفظ التمرين'],
+remove_ex_q:['Übung aus diesem Training entfernen?','Remove this exercise from the workout?','Egzersiz bu antrenmandan kaldırılsın mı?','¿Quitar el ejercicio de este entreno?','إزالة هذا التمرين من الجلسة؟'],
+ok:['OK','OK','Tamam','Aceptar','موافق'],
+close:['Schließen','Close','Kapat','Cerrar','إغلاق'],
+plans_title:['Trainingspläne','Workout plans','Antrenman planları','Planes de entreno','خطط التمرين'],
+from_goal:['Aus Ziel erstellen','Create from goal','Hedeften oluştur','Crear según objetivo','إنشاء حسب الهدف'],
+new_plan:['+ Neuer Plan','+ New plan','+ Yeni plan','+ Nuevo plan','+ خطة جديدة'],
+no_plans:['Noch keine Pläne. Wähle unten ein Standardprogramm oder lass dir einen Plan passend zu deinem Ziel erstellen.','No plans yet. Pick a standard program below or create one for your goal.','Henüz plan yok. Aşağıdan standart bir program seç ya da hedefine göre plan oluştur.','Aún no hay planes. Elige un programa estándar abajo o crea uno según tu objetivo.','لا توجد خطط بعد. اختر برنامجاً قياسياً بالأسفل أو أنشئ خطة حسب هدفك.'],
+edit:['Bearbeiten','Edit','Düzenle','Editar','تعديل'],
+templates:['Standard-Trainingspläne','Standard programs','Standart programlar','Programas estándar','برامج قياسية'],
+templates_txt:['Fertige Programme. Sätze, Wiederholungen und Pausen passen sich deinem Ziel an, ausgeschaltete Geräte werden ersetzt.','Ready-made programs. Sets, reps and rest adapt to your goal; disabled equipment is replaced.','Hazır programlar. Set, tekrar ve dinlenme hedefine göre ayarlanır; kapalı ekipman değiştirilir.','Programas listos. Series, repeticiones y descansos se adaptan a tu objetivo; el equipo desactivado se sustituye.','برامج جاهزة. تتكيف المجموعات والتكرارات والراحة مع هدفك، وتُستبدل الأجهزة المعطلة.'],
+use_tpl:['Übernehmen','Use','Kullan','Usar','استخدم'],
+tpl_added:['{0} Pläne hinzugefügt','{0} plans added','{0} plan eklendi','{0} planes añadidos','تمت إضافة {0} خطط'],
+days_x:['{0} Tage/Woche','{0} days/week','Haftada {0} gün','{0} días/semana','{0} أيام/أسبوع'],
+warm_line:['Aufwärmen: {0} Min. {1}','Warm-up: {0} min {1}','Isınma: {0} dk {1}','Calentamiento: {0} min {1}','الإحماء: {0} د {1}'],
+edit_plan:['Plan bearbeiten','Edit plan','Planı düzenle','Editar plan','تعديل الخطة'],
+back:['Zurück','Back','Geri','Atrás','رجوع'],
+name:['Name','Name','Ad','Nombre','الاسم'],
+sets:['Sätze','Sets','Set','Series','مجموعات'],
+reps_range:['Wdh. / Spanne','Reps / range','Tekrar / aralık','Reps / rango','التكرارات / المدى'],
+rest_sec:['Pause (Sek.)','Rest (sec)','Dinlenme (sn)','Descanso (s)','الراحة (ث)'],
+del_plan:['Plan löschen','Delete plan','Planı sil','Borrar plan','حذف الخطة'],
+save:['Speichern','Save','Kaydet','Guardar','حفظ'],
+plan_saved:['Plan gespeichert','Plan saved','Plan kaydedildi','Plan guardado','تم حفظ الخطة'],
+del_plan_q:['Diesen Plan löschen? Gespeicherte Trainings bleiben erhalten.','Delete this plan? Saved workouts are kept.','Bu plan silinsin mi? Kayıtlı antrenmanlar kalır.','¿Borrar este plan? Los entrenos guardados se conservan.','حذف هذه الخطة؟ تبقى التمارين المحفوظة.'],
+delete:['Löschen','Delete','Sil','Borrar','حذف'],
+my_plan:['Mein Plan','My plan','Planım','Mi plan','خطتي'],
+add_plans_q:['Neue Pläne passend zu deinem Ziel hinzufügen? Bestehende Pläne bleiben.','Add new plans for your goal? Existing plans stay.','Hedefine uygun yeni planlar eklensin mi? Mevcut planlar kalır.','¿Añadir planes nuevos para tu objetivo? Los actuales se mantienen.','إضافة خطط جديدة لهدفك؟ تبقى الخطط الحالية.'],
+create:['Erstellen','Create','Oluştur','Crear','إنشاء'],
+plans_made:['Pläne erstellt','Plans created','Planlar oluşturuldu','Planes creados','تم إنشاء الخطط'],
+tpl_fb:['Ganzkörper A/B','Full body A/B','Tüm vücut A/B','Cuerpo completo A/B','الجسم كاملاً A/B'],
+tpl_fb_d:['Ideal für Einsteiger, jede Muskelgruppe in jedem Training.','Ideal for beginners, every muscle group in every session.','Yeni başlayanlar için ideal, her antrenmanda tüm kaslar.','Ideal para principiantes: todos los músculos en cada sesión.','مثالي للمبتدئين، كل العضلات في كل جلسة.'],
+tpl_ul:['Oberkörper / Unterkörper','Upper / lower','Üst / alt vücut','Torso / pierna','علوي / سفلي'],
+tpl_ul_d:['Jede Partie zweimal pro Woche.','Each area twice a week.','Her bölge haftada iki kez.','Cada zona dos veces por semana.','كل منطقة مرتين أسبوعياً.'],
+tpl_s3:['3er-Split','3-day split','3’lü split','Rutina dividida de 3 días','تقسيم ثلاثي'],
+tpl_s3_d:['Brust & Bizeps · Rücken, Schultern & Trizeps · Beine & Bauch','Chest & biceps · back, shoulders & triceps · legs & abs','Göğüs & biceps · sırt, omuz & triceps · bacak & karın','Pecho y bíceps · espalda, hombros y tríceps · piernas y abdomen','صدر وبايسبس · ظهر وأكتاف وترايسبس · أرجل وبطن'],
+tpl_s4:['4er-Split','4-day split','4’lü split','Rutina dividida de 4 días','تقسيم رباعي'],
+tpl_s4_d:['Brust & Bizeps · Rücken & Trizeps · Schultern & Bauch · Beine','Chest & biceps · back & triceps · shoulders & abs · legs','Göğüs & biceps · sırt & triceps · omuz & karın · bacak','Pecho y bíceps · espalda y tríceps · hombros y abdomen · piernas','صدر وبايسبس · ظهر وترايسبس · أكتاف وبطن · أرجل'],
+tpl_ppl:['Push / Pull / Beine','Push / pull / legs','Push / pull / bacak','Empuje / tirón / pierna','دفع / سحب / أرجل'],
+tpl_ppl_d:['Drücken, Ziehen, Beine – für Fortgeschrittene.','Pushing, pulling, legs – for intermediate lifters.','İtme, çekme, bacak – orta seviye için.','Empuje, tirón y pierna: para nivel intermedio.','دفع وسحب وأرجل – للمستوى المتوسط.'],
+p_fbA:['Ganzkörper A','Full body A','Tüm vücut A','Cuerpo completo A','الجسم كاملاً A'],
+p_fbB:['Ganzkörper B','Full body B','Tüm vücut B','Cuerpo completo B','الجسم كاملاً B'],
+p_upA:['Oberkörper A','Upper body A','Üst vücut A','Torso A','الجزء العلوي A'],
+p_loA:['Unterkörper A','Lower body A','Alt vücut A','Pierna A','الجزء السفلي A'],
+p_upB:['Oberkörper B','Upper body B','Üst vücut B','Torso B','الجزء العلوي B'],
+p_loB:['Unterkörper B','Lower body B','Alt vücut B','Pierna B','الجزء السفلي B'],
+p_cb:['Brust & Bizeps','Chest & biceps','Göğüs & biceps','Pecho y bíceps','صدر وبايسبس'],
+p_rst:['Rücken, Schultern & Trizeps','Back, shoulders & triceps','Sırt, omuz & triceps','Espalda, hombros y tríceps','ظهر وأكتاف وترايسبس'],
+p_lb:['Beine & Bauch','Legs & abs','Bacak & karın','Piernas y abdomen','أرجل وبطن'],
+p_bt:['Rücken & Trizeps','Back & triceps','Sırt & triceps','Espalda y tríceps','ظهر وترايسبس'],
+p_sa:['Schultern & Bauch','Shoulders & abs','Omuz & karın','Hombros y abdomen','أكتاف وبطن'],
+p_legs:['Beine','Legs','Bacak','Piernas','أرجل'],
+p_push:['Push (Brust, Schultern, Trizeps)','Push (chest, shoulders, triceps)','Push (göğüs, omuz, triceps)','Empuje (pecho, hombros, tríceps)','دفع (صدر، أكتاف، ترايسبس)'],
+p_pull:['Pull (Rücken, Bizeps)','Pull (back, biceps)','Pull (sırt, biceps)','Tirón (espalda, bíceps)','سحب (ظهر، بايسبس)'],
+ex_title:['Übungen & Geräte','Exercises & equipment','Egzersizler & aletler','Ejercicios y aparatos','التمارين والأجهزة'],
+new_ex:['+ Neue Übung','+ New exercise','+ Yeni egzersiz','+ Nuevo ejercicio','+ تمرين جديد'],
+search:['Suchen …','Search …','Ara …','Buscar …','بحث …'],
+all:['Alle','All','Tümü','Todos','الكل'],
+hidden_n:['{0} Übungen ausgeblendet, weil du diese Geräte gerade nicht nutzt.','{0} exercises hidden because you’re not using that equipment right now.','Bu aletleri şu an kullanmadığın için {0} egzersiz gizlendi.','{0} ejercicios ocultos porque ahora no usas ese equipo.','{0} تمارين مخفية لأنك لا تستخدم هذه الأجهزة حالياً.'],
+all_visible:['Alle Übungen sichtbar.','All exercises visible.','Tüm egzersizler görünür.','Todos los ejercicios visibles.','كل التمارين ظاهرة.'],
+show_anyway:['Trotzdem zeigen','Show anyway','Yine de göster','Mostrar igualmente','أظهرها على أي حال'],
+hide_again:['Wieder ausblenden','Hide again','Tekrar gizle','Ocultar de nuevo','إخفاء مجدداً'],
+set_equipment:['Geräte einstellen','Set equipment','Ekipmanı ayarla','Ajustar equipo','ضبط الأجهزة'],
+open:['Öffnen','Open','Aç','Abrir','فتح'],
+none_found:['Keine Übung gefunden.','No exercise found.','Egzersiz bulunamadı.','No se encontró ningún ejercicio.','لم يُعثر على تمرين.'],
+deleted_ex:['Gelöschte Übung','Deleted exercise','Silinmiş egzersiz','Ejercicio borrado','تمرين محذوف'],
+new_ex_title:['Neue Übung','New exercise','Yeni egzersiz','Nuevo ejercicio','تمرين جديد'],
+photo_alt:['Foto des Geräts','Photo of the equipment','Aletin fotoğrafı','Foto del aparato','صورة الجهاز'],
+ill_hint:['Abbildung als Vorschlag: {0}. Mit einem Foto siehst du hier dein Gerät aus dem Studio.','Suggested illustration: {0}. Take a photo to see your gym’s actual machine here.','Önerilen çizim: {0}. Fotoğraf çekersen burada salondaki aletini görürsün.','Ilustración sugerida: {0}. Con una foto verás aquí el aparato de tu gimnasio.','رسم مقترح: {0}. التقط صورة لترى جهاز ناديك هنا.'],
+photo_take:['Gerät fotografieren','Photograph equipment','Aleti fotoğrafla','Fotografiar aparato','صوّر الجهاز'],
+photo_replace:['Foto ersetzen','Replace photo','Fotoğrafı değiştir','Cambiar foto','استبدال الصورة'],
+photo_remove:['Foto entfernen','Remove photo','Fotoğrafı sil','Quitar foto','حذف الصورة'],
+photo_hint:['Auf dem Handy öffnet sich die Kamera, am Rechner die Dateiauswahl.','On a phone this opens the camera, on a computer the file picker.','Telefonda kamera, bilgisayarda dosya seçici açılır.','En el móvil se abre la cámara; en el ordenador, el selector de archivos.','على الهاتف تُفتح الكاميرا، وعلى الحاسوب نافذة اختيار الملف.'],
+f_group:['Muskelgruppe','Muscle group','Kas grubu','Grupo muscular','المجموعة العضلية'],
+f_equip:['Gerät / Hilfsmittel','Equipment','Ekipman','Equipo','الجهاز / الأداة'],
+f_kind:['Erfassung','Tracking','Kayıt türü','Registro','طريقة التسجيل'],
+f_ill:['Abbildung (ohne Foto)','Illustration (without photo)','Çizim (fotoğraf yoksa)','Ilustración (sin foto)','الرسم (بدون صورة)'],
+auto:['Automatisch ({0})','Automatic ({0})','Otomatik ({0})','Automático ({0})','تلقائي ({0})'],
+f_setup:['Geräteeinstellung','Machine setting','Alet ayarı','Ajuste del aparato','ضبط الجهاز'],
+f_setup_ph:['z. B. Sitz 4, Rückenlehne 2, Griff breit','e.g. seat 4, backrest 2, wide grip','ör. koltuk 4, sırtlık 2, geniş tutuş','p. ej. asiento 4, respaldo 2, agarre ancho','مثلاً: المقعد 4، المسند 2، قبضة واسعة'],
+f_notes:['Notizen & Technik','Notes & technique','Notlar & teknik','Notas y técnica','ملاحظات وتقنية'],
+f_notes_ph:['Ausführung, Hinweise, Gerätenummer im Studio …','Form cues, notes, machine number in your gym …','Uygulama, notlar, salondaki alet numarası …','Ejecución, notas, número de máquina …','طريقة الأداء، ملاحظات، رقم الجهاز في النادي …'],
+so_far:['Bisher','So far','Şimdiye kadar','Hasta ahora','حتى الآن'],
+so_far_txt:['{0} Trainings','{0} workouts','{0} antrenman','{0} entrenos','{0} تمارين'],
+best_set:['bester Satz {0} kg × {1} (geschätztes 1RM {2} kg)','best set {0} kg × {1} (estimated 1RM {2} kg)','en iyi set {0} kg × {1} (tahmini 1RM {2} kg)','mejor serie {0} kg × {1} (1RM estimado {2} kg)','أفضل مجموعة {0} كغ × {1} (1RM تقديري {2} كغ)'],
+del_ex:['Übung löschen','Delete exercise','Egzersizi sil','Borrar ejercicio','حذف التمرين'],
+del_ex_q:['Übung löschen? Sie verschwindet aus den Plänen; alte Trainings zeigen sie als „Gelöschte Übung“.','Delete exercise? It disappears from plans; old workouts show it as “Deleted exercise”.','Egzersiz silinsin mi? Planlardan kalkar; eski antrenmanlarda “Silinmiş egzersiz” görünür.','¿Borrar el ejercicio? Desaparece de los planes; los entrenos antiguos lo muestran como «Ejercicio borrado».','حذف التمرين؟ سيختفي من الخطط، وستظهره التمارين القديمة كـ«تمرين محذوف».'],
+need_name:['Bitte einen Namen eingeben','Please enter a name','Lütfen bir ad gir','Escribe un nombre','الرجاء إدخال اسم'],
+ex_created:['Übung angelegt','Exercise created','Egzersiz oluşturuldu','Ejercicio creado','تم إنشاء التمرين'],
+saved:['Gespeichert','Saved','Kaydedildi','Guardado','تم الحفظ'],
+photo_err:['Foto konnte nicht gelesen werden','Could not read the photo','Fotoğraf okunamadı','No se pudo leer la foto','تعذرت قراءة الصورة'],
+no_hist:['Noch keine Trainings gespeichert.','No workouts saved yet.','Henüz kayıtlı antrenman yok.','Aún no hay entrenos guardados.','لا توجد تمارين محفوظة بعد.'],
+n_sets:['{0} Sätze','{0} sets','{0} set','{0} series','{0} مجموعات'],
+details:['Details','Details','Detaylar','Detalles','التفاصيل'],
+del_session:['Training löschen','Delete workout','Antrenmanı sil','Borrar entreno','حذف التمرين'],
+del_session_q:['Dieses Training endgültig löschen?','Delete this workout permanently?','Bu antrenman kalıcı olarak silinsin mi?','¿Borrar este entreno definitivamente?','حذف هذا التمرين نهائياً؟'],
+k_total:['Trainings gesamt','Total workouts','Toplam antrenman','Entrenos totales','إجمالي التمارين'],
+k_month:['in diesem Monat','this month','bu ay','este mes','هذا الشهر'],
+k_vol7:['Volumen 7 Tage','Volume, 7 days','7 günlük hacim','Volumen 7 días','الحجم 7 أيام'],
+k_streak:['Wochen in Folge','Weeks in a row','Üst üste hafta','Semanas seguidas','أسابيع متتالية'],
+strength:['Kraftverlauf','Strength trend','Güç gelişimi','Evolución de fuerza','تطور القوة'],
+e1rm_txt:['Geschätztes Maximalgewicht für 1 Wiederholung (Epley-Formel) je Training','Estimated one-rep max (Epley formula) per workout','Antrenman başına tahmini tek tekrar maksimum (Epley formülü)','Máximo estimado a 1 repetición (fórmula de Epley) por entreno','الحد الأقصى التقديري لتكرار واحد (معادلة إبلي) لكل تمرين'],
+stats_empty:['Sobald du Trainings speicherst, erscheinen hier deine Kurven.','Your charts appear here once you save workouts.','Antrenman kaydettiğinde grafiklerin burada görünür.','Tus gráficas aparecerán cuando guardes entrenos.','ستظهر رسومك البيانية هنا عند حفظ التمارين.'],
+vol_week:['Volumen pro Woche','Volume per week','Haftalık hacim','Volumen por semana','الحجم الأسبوعي'],
+vol_week_txt:['Gewicht × Wiederholungen, letzte 12 Wochen','Weight × reps, last 12 weeks','Ağırlık × tekrar, son 12 hafta','Peso × repeticiones, últimas 12 semanas','الوزن × التكرارات، آخر 12 أسبوعاً'],
+from_d:['ab {0}','from {0}','{0} haftası','desde {0}','من {0}'],
+sets_group:['Sätze pro Muskelgruppe','Sets per muscle group','Kas grubu başına set','Series por grupo muscular','المجموعات لكل عضلة'],
+sets_group_txt:['Letzte 30 Tage – hilft, Ungleichgewichte zu sehen','Last 30 days – helps spot imbalances','Son 30 gün – dengesizlikleri görmeye yardımcı olur','Últimos 30 días: ayuda a ver desequilibrios','آخر 30 يوماً – يساعد على رصد عدم التوازن'],
+bodyweight:['Körpergewicht','Body weight','Vücut ağırlığı','Peso corporal','وزن الجسم'],
+prs:['Persönliche Bestwerte','Personal records','Kişisel rekorlar','Récords personales','الأرقام الشخصية'],
+th_ex:['Übung','Exercise','Egzersiz','Ejercicio','التمرين'],
+th_weight:['Gewicht','Weight','Ağırlık','Peso','الوزن'],
+th_reps:['Wdh','Reps','Tekrar','Reps','تكرار'],
+th_date:['Datum','Date','Tarih','Fecha','التاريخ'],
+th_training:['Training','Workout','Antrenman','Entreno','التمرين'],
+calc:['Rechner','Calculators','Hesaplayıcılar','Calculadoras','الحاسبات'],
+calc_1rm:['1RM schätzen','Estimate 1RM','1RM tahmini','Estimar 1RM','تقدير 1RM'],
+calc_pl:['Scheiben auflegen','Load the bar','Plaka yükle','Cargar discos','تحميل الأقراص'],
+target_kg:['Zielgewicht kg','Target weight kg','Hedef ağırlık kg','Peso objetivo kg','الوزن المستهدف كغ'],
+c_enter:['Gewicht und Wiederholungen eingeben','Enter weight and reps','Ağırlık ve tekrar gir','Introduce peso y repeticiones','أدخل الوزن والتكرارات'],
+pl_bar:['Stange: {0} kg','Bar: {0} kg','Bar: {0} kg','Barra: {0} kg','البار: {0} كغ'],
+pl_light:['Leichter als die Stange','Lighter than the bar','Bardan hafif','Menos que la barra','أخف من البار'],
+pl_side:['Pro Seite: {0}','Per side: {0}','Her taraf: {0}','Por lado: {0}','لكل جانب: {0}'],
+pl_none:['keine Scheiben','no plates','plaka yok','sin discos','بلا أقراص'],
+pl_miss:[' (fehlen {0} kg)',' ({0} kg missing)',' ({0} kg eksik)',' (faltan {0} kg)',' (ينقص {0} كغ)'],
+prof_title:['Profil & Ziel','Profile & goal','Profil & hedef','Perfil y objetivo','الملف والهدف'],
+birthday:['Geburtstag','Birthday','Doğum tarihi','Fecha de nacimiento','تاريخ الميلاد'],
+sex:['Geschlecht','Sex','Cinsiyet','Sexo','الجنس'],
+sex_m:['männlich','male','erkek','hombre','ذكر'],
+sex_w:['weiblich','female','kadın','mujer','أنثى'],
+sex_d:['divers / keine Angabe','other / not stated','diğer / belirtilmemiş','otro / sin indicar','آخر / بدون تحديد'],
+height:['Größe (cm)','Height (cm)','Boy (cm)','Altura (cm)','الطول (سم)'],
+k_age:['Jahre alt','years old','yaş','años','سنة'],
+k_kg:['kg aktuell','kg now','kg şu an','kg actual','كغ حالياً'],
+k_bmi:['BMI','BMI','VKİ','IMC','مؤشر كتلة الجسم'],
+k_prot:['Protein / Tag','Protein / day','Protein / gün','Proteína / día','بروتين / يوم'],
+rec_for:['Empfehlung für „{0}“','Recommendation for “{0}”','“{0}” için öneri','Recomendación para «{0}»','توصية لـ«{0}»'],
+rec_line:['Richtwerte: {0} Sätze × {1} Wdh., {2} Pause','Guide: {0} sets × {1} reps, {2} rest','Kılavuz: {0} set × {1} tekrar, {2} dinlenme','Referencia: {0} series × {1} reps, {2} de descanso','إرشاد: {0} مجموعات × {1} تكرار، راحة {2}'],
+kcal_line:['etwa {0} kcal am Tag (Mifflin-St-Jeor, {1} kcal fürs Ziel)','about {0} kcal per day (Mifflin-St Jeor, {1} kcal for the goal)','günde yaklaşık {0} kcal (Mifflin-St Jeor, hedef için {1} kcal)','unas {0} kcal al día (Mifflin-St Jeor, {1} kcal por el objetivo)','نحو {0} سعرة يومياً (ميفلين-سانت جيور، {1} سعرة للهدف)'],
+kcal_missing:['für den Kalorienbedarf Geburtstag, Größe und Gewicht eintragen','enter birthday, height and weight to see calorie needs','kalori ihtiyacı için doğum tarihi, boy ve kilo gir','introduce fecha de nacimiento, altura y peso para ver las calorías','أدخل تاريخ الميلاد والطول والوزن لحساب السعرات'],
+disclaimer:['Grobe Orientierung, kein Ersatz für ärztlichen Rat.','Rough guide, not a substitute for medical advice.','Kaba bir yönlendirme, tıbbi tavsiyenin yerini tutmaz.','Orientación aproximada, no sustituye al consejo médico.','إرشاد تقريبي ولا يغني عن استشارة الطبيب.'],
+add_entry:['Eintragen','Add','Ekle','Añadir','أضف'],
+enter_weight:['Gewicht eingeben','Enter weight','Ağırlık gir','Introduce el peso','أدخل الوزن'],
+settings:['Einstellungen','Settings','Ayarlar','Ajustes','الإعدادات'],
+language:['Sprache','Language','Dil','Idioma','اللغة'],
+st_rest:['Pause zwischen Sätzen (Sek.)','Rest between sets (sec)','Setler arası dinlenme (sn)','Descanso entre series (s)','الراحة بين المجموعات (ث)'],
+st_restex:['Pause zwischen Übungen (Sek.)','Rest between exercises (sec)','Egzersizler arası dinlenme (sn)','Descanso entre ejercicios (s)','الراحة بين التمارين (ث)'],
+st_step:['Steigerung (kg)','Increment (kg)','Artış (kg)','Incremento (kg)','الزيادة (كغ)'],
+st_bar:['Hantelstange (kg)','Barbell (kg)','Bar (kg)','Barra (kg)','البار (كغ)'],
+st_plates:['Verfügbare Scheiben (kg, je Paar)','Available plates (kg, per pair)','Mevcut plakalar (kg, çift)','Discos disponibles (kg, por par)','الأقراص المتاحة (كغ، لكل زوج)'],
+st_guide:['Training geführt starten (Schritt für Schritt)','Start workouts in guided mode (step by step)','Antrenmanı rehberli başlat (adım adım)','Empezar en modo guiado (paso a paso)','ابدأ التمرين بالوضع الموجَّه (خطوة بخطوة)'],
+st_sound:['Ton und Vibration am Ende der Pause','Sound and vibration when rest ends','Dinlenme bitince ses ve titreşim','Sonido y vibración al terminar el descanso','صوت واهتزاز عند انتهاء الراحة'],
+warm_title:['Aufwärmen vor jedem Training','Warm-up before every workout','Her antrenmandan önce ısınma','Calentamiento antes de cada entreno','الإحماء قبل كل تمرين'],
+warm_why:['Sinnvoll: 10–15 Minuten locker auf einem Cardiogerät machen Muskeln und Gelenke warm. Nicht zu hart, sonst fehlt danach die Kraft. Für die erste Übung zusätzlich 1–2 leichte Aufwärmsätze.','Worth it: 10–15 easy minutes on a cardio machine warm up muscles and joints. Don’t go too hard or you’ll lack strength afterwards. Add 1–2 light warm-up sets for the first exercise.','Mantıklı: kardiyo aletinde 10–15 dakika hafif tempo kasları ve eklemleri ısıtır. Fazla zorlama, yoksa sonra güç kalmaz. İlk egzersiz için ayrıca 1–2 hafif ısınma seti yap.','Tiene sentido: 10–15 minutos suaves en una máquina de cardio calientan músculos y articulaciones. No te pases o luego te faltará fuerza. Para el primer ejercicio, añade 1–2 series ligeras.','مفيد: 10–15 دقيقة خفيفة على جهاز كارديو تُدفئ العضلات والمفاصل. لا تُجهد نفسك كثيراً حتى لا تفقد قوتك لاحقاً. أضف مجموعة أو اثنتين خفيفتين للتمرين الأول.'],
+warm_on:['Aufwärmen einplanen','Include warm-up','Isınmayı ekle','Incluir calentamiento','تضمين الإحماء'],
+warm_dev:['Gerät','Machine','Alet','Aparato','الجهاز'],
+warm_min:['Minuten','Minutes','Dakika','Minutos','دقائق'],
+eq_title:['Geräte, die du nutzen möchtest','Equipment you want to use','Kullanmak istediğin ekipman','Equipo que quieres usar','الأجهزة التي تريد استخدامها'],
+eq_txt:['Ausgeschaltete Geräte tauchen bei Plänen, Vorschlägen und „Übung hinzufügen“ nicht auf. Freihantel-Übungen werden durch Maschinen- oder Seilzug-Varianten ersetzt.','Disabled equipment won’t appear in plans, suggestions or “Add exercise”. Free-weight exercises are replaced by machine or cable variants.','Kapalı ekipman planlarda, önerilerde ve “Egzersiz ekle”de görünmez. Serbest ağırlık egzersizleri makine veya kablo varyasyonlarıyla değiştirilir.','El equipo desactivado no aparece en planes, sugerencias ni en «Añadir ejercicio». Los ejercicios con pesas libres se sustituyen por variantes en máquina o polea.','لن تظهر الأجهزة المعطلة في الخطط والاقتراحات و«إضافة تمرين». تُستبدل تمارين الأوزان الحرة بتمارين على الأجهزة أو الكابل.'],
+eq_p_nofree:['Nur Maschinen & Seilzug','Machines & cables only','Sadece makine & kablo','Solo máquinas y poleas','أجهزة وكابل فقط'],
+eq_p_all:['Alle Geräte','All equipment','Tüm ekipman','Todo el equipo','كل الأجهزة'],
+adapt:['Bestehende Pläne anpassen','Adapt existing plans','Mevcut planları uyarla','Adaptar planes existentes','تكييف الخطط الحالية'],
+adapt_ok:['Deine Pläne passen schon zu den Geräten','Your plans already match your equipment','Planların zaten ekipmana uygun','Tus planes ya encajan con tu equipo','خططك مناسبة للأجهزة بالفعل'],
+adapt_q:['{0} Übungen in deinen Plänen nutzen ausgeschaltete Geräte. Durch Maschinen- oder Seilzug-Varianten ersetzen?','{0} exercises in your plans use disabled equipment. Replace them with machine or cable variants?','Planlarındaki {0} egzersiz kapalı ekipman kullanıyor. Makine veya kablo varyasyonlarıyla değiştirilsin mi?','{0} ejercicios de tus planes usan equipo desactivado. ¿Sustituirlos por variantes en máquina o polea?','{0} تمارين في خططك تستخدم أجهزة معطلة. استبدالها بتمارين على الأجهزة أو الكابل؟'],
+replace:['Ersetzen','Replace','Değiştir','Sustituir','استبدال'],
+adapt_done:['{0} ersetzt','{0} replaced','{0} değiştirildi','{0} sustituidos','تم استبدال {0}'],
+adapt_drop:[', {0} ohne Alternative entfernt',', {0} removed (no alternative)',', alternatifi olmayan {0} kaldırıldı',', {0} eliminados sin alternativa','، وحُذف {0} بلا بديل'],
+data_title:['Daten, Backup & Wiederherstellung','Data, backup & restore','Veri, yedek & geri yükleme','Datos, copia y restauración','البيانات والنسخ الاحتياطي والاستعادة'],
+data_local:['Deine Daten liegen in diesem Browser.','Your data is stored in this browser.','Verilerin bu tarayıcıda saklanıyor.','Tus datos están en este navegador.','بياناتك محفوظة في هذا المتصفح.'],
+data_cloud:['Deine Daten liegen in diesem Browser und zusätzlich in deinem privaten Speicher bei Claude (synchronisiert über Geräte).','Your data is stored in this browser and also in your private Claude storage (synced across devices).','Verilerin bu tarayıcıda ve ayrıca Claude’daki özel alanında (cihazlar arası senkron).','Tus datos están en este navegador y también en tu almacenamiento privado de Claude (sincronizado entre dispositivos).','بياناتك في هذا المتصفح وأيضاً في مساحتك الخاصة لدى Claude (متزامنة بين الأجهزة).'],
+data_why:['Ein Backup als Datei schützt vor Verlust, etwa beim Löschen der Browserdaten.','A backup file protects against loss, e.g. when browser data is cleared.','Dosya yedeği, örneğin tarayıcı verileri silinince kaybı önler.','Una copia en archivo te protege si se borran los datos del navegador.','النسخة الاحتياطية تحمي من الفقدان، مثلاً عند مسح بيانات المتصفح.'],
+k_trainings:['Trainings','Workouts','Antrenman','Entrenos','تمارين'],
+k_photos:['Gerätefotos','Equipment photos','Alet fotoğrafı','Fotos de aparatos','صور الأجهزة'],
+k_size:['Datenmenge','Data size','Veri boyutu','Tamaño','حجم البيانات'],
+backup_dl:['Backup herunterladen','Download backup','Yedeği indir','Descargar copia','تنزيل النسخة'],
+backup_copy:['Backup kopieren','Copy backup','Yedeği kopyala','Copiar la copia','نسخ النسخة الاحتياطية'],
+csv:['Sätze als CSV','Sets as CSV','Setler CSV','Series en CSV','المجموعات كملف CSV'],
+load_backup:['Backup laden','Load backup','Yedeği yükle','Cargar copia','تحميل نسخة احتياطية'],
+load_txt:['Ersetzt alle aktuellen Daten durch das Backup.','Replaces all current data with the backup.','Tüm mevcut verilerin yerine yedek gelir.','Sustituye todos los datos actuales por la copia.','يستبدل كل البيانات الحالية بالنسخة.'],
+choose_file:['Datei wählen','Choose file','Dosya seç','Elegir archivo','اختر ملفاً'],
+paste:['… oder Backup-Text einfügen','… or paste backup text','… ya da yedek metnini yapıştır','… o pega el texto de la copia','… أو الصق نص النسخة'],
+load_text:['Text laden','Load text','Metni yükle','Cargar texto','تحميل النص'],
+reset:['Zurücksetzen','Reset','Sıfırla','Restablecer','إعادة الضبط'],
+reset_txt:['Löscht alle Trainings, Pläne, Fotos und das Profil.','Deletes all workouts, plans, photos and the profile.','Tüm antrenmanları, planları, fotoğrafları ve profili siler.','Borra entrenos, planes, fotos y perfil.','يحذف كل التمارين والخطط والصور والملف.'],
+reset_all:['Alles löschen','Delete everything','Her şeyi sil','Borrar todo','حذف الكل'],
+reset_q:['Wirklich alle Daten löschen? Das lässt sich nur mit einem Backup rückgängig machen.','Really delete all data? Only a backup can undo this.','Tüm veriler gerçekten silinsin mi? Bu yalnızca yedekle geri alınabilir.','¿Borrar todos los datos? Solo una copia puede deshacerlo.','حذف كل البيانات فعلاً؟ لا يمكن التراجع إلا بنسخة احتياطية.'],
+backup_saved:['Backup gespeichert','Backup saved','Yedek kaydedildi','Copia guardada','تم حفظ النسخة'],
+backup_fallback:['Falls kein Download startet: Text kopieren und als Datei speichern (z. B. in einer Notiz oder Mail an dich).','If no download starts: copy the text and save it (e.g. in a note or an email to yourself).','İndirme başlamazsa: metni kopyala ve kaydet (ör. bir notta ya da kendine e-postada).','Si no empieza la descarga: copia el texto y guárdalo (p. ej. en una nota o un correo a ti mismo).','إن لم يبدأ التنزيل: انسخ النص واحفظه (مثلاً في ملاحظة أو بريد لنفسك).'],
+copy:['Kopieren','Copy','Kopyala','Copiar','نسخ'],
+copied:['Backup in die Zwischenablage kopiert','Backup copied to clipboard','Yedek panoya kopyalandı','Copia copiada al portapapeles','تم نسخ النسخة إلى الحافظة'],
+copy_denied:['Kopieren nicht erlaubt – bitte „Backup herunterladen“ nutzen','Copying not allowed – use “Download backup”','Kopyalamaya izin yok – “Yedeği indir”i kullan','No se permite copiar: usa «Descargar copia»','النسخ غير مسموح – استخدم «تنزيل النسخة»'],
+csv_copied:['CSV in die Zwischenablage kopiert','CSV copied to clipboard','CSV panoya kopyalandı','CSV copiado al portapapeles','تم نسخ CSV إلى الحافظة'],
+no_dl:['Download hier nicht möglich','Download not possible here','Burada indirme mümkün değil','Aquí no se puede descargar','التنزيل غير ممكن هنا'],
+bad_file:['Das ist keine gültige Backup-Datei','Not a valid backup file','Geçerli bir yedek dosyası değil','No es un archivo de copia válido','ليس ملف نسخة احتياطية صالحاً'],
+incomplete:['Backup unvollständig','Backup incomplete','Yedek eksik','Copia incompleta','النسخة غير مكتملة'],
+load_q:['Backup vom {0} mit {1} Trainings laden? Aktuelle Daten werden ersetzt.','Load backup from {0} with {1} workouts? Current data will be replaced.','{0} tarihli, {1} antrenmanlı yedek yüklensin mi? Mevcut veriler değişir.','¿Cargar la copia del {0} con {1} entrenos? Se sustituirán los datos actuales.','تحميل نسخة {0} التي تحوي {1} تمارين؟ ستُستبدل البيانات الحالية.'],
+unknown_date:['unbekannten Datum','unknown date','bilinmeyen tarih','fecha desconocida','تاريخ غير معروف'],
+load:['Laden','Load','Yükle','Cargar','تحميل'],
+loaded:['Backup geladen','Backup loaded','Yedek yüklendi','Copia cargada','تم تحميل النسخة'],
+u_reps:['Wdh','reps','tekrar','reps','تكرار'],
+u_sec:['Sek','sec','sn','s','ث'],
+u_min:['Min','min','dk','min','د'],
+};
+const EXN={bank:['Bench press','Bench press','Press de banca','ضغط البنش'],schrkh:['Incline dumbbell press','İncline dambıl press','Press inclinado con mancuernas','ضغط علوي بالدمبل'],brpr:['Chest press machine','Göğüs press makinesi','Press de pecho en máquina','جهاز ضغط الصدر'],sbrpr:['Incline chest press machine','İncline göğüs press makinesi','Press inclinado en máquina','جهاز ضغط الصدر العلوي'],fly:['Pec deck (butterfly)','Pec deck (kelebek)','Contractora (pec deck)','جهاز الفراشة'],kcross:['Cable crossover','Kablo crossover','Cruce de poleas','تقاطع الكابل'],dips:['Dips','Dips (paralel bar)','Fondos','الديبس'],dipm:['Dip machine','Dips makinesi','Máquina de fondos','جهاز الديبس'],
+klimm:['Pull-ups','Barfiks','Dominadas','العقلة'],klimma:['Assisted pull-up machine','Destekli barfiks makinesi','Dominadas asistidas en máquina','جهاز العقلة المساعد'],lat:['Lat pulldown','Lat pulldown','Jalón al pecho','السحب العلوي'],rudlh:['Bent-over barbell row','Barbell row','Remo con barra','التجديف بالبار'],rudk:['Seated cable row','Oturarak kablo row','Remo en polea baja','تجديف بالكابل جالساً'],rudm:['Chest-supported row machine','Göğüs destekli row makinesi','Remo en máquina con apoyo','جهاز التجديف بمسند الصدر'],kh:['Deadlift','Deadlift','Peso muerto','الرفعة الميتة'],ruecken:['Back extension machine','Sırt ekstansiyon makinesi','Máquina de extensión lumbar','جهاز تمديد الظهر'],
+kb:['Barbell back squat','Barbell squat','Sentadilla con barra','القرفصاء بالبار'],smithkb:['Smith machine squat','Smith makinesinde squat','Sentadilla en multipower','سكوات على جهاز سميث'],hack:['Hack squat','Hack squat','Sentadilla hack','هاك سكوات'],bp:['Leg press','Leg press','Prensa de piernas','مكبس الأرجل'],bs:['Leg extension','Leg extension','Extensión de cuádriceps','تمديد الأرجل'],bb:['Leg curl','Leg curl','Curl femoral','ثني الأرجل'],rkh:['Romanian deadlift','Romanian deadlift','Peso muerto rumano','الرفعة الرومانية'],ausf:['Dumbbell lunges','Dambıl lunge','Zancadas con mancuernas','الطعنات بالدمبل'],wade:['Calf raise machine','Calf raise makinesi','Elevación de talones en máquina','جهاز رفع السمانة'],
+hip:['Hip thrust','Hip thrust','Hip thrust','دفع الورك'],glute:['Cable kickback','Kablo kickback','Patada de glúteo en polea','ركلة خلفية بالكابل'],pull:['Cable pull-through','Kablo pull-through','Pull-through en polea','سحب بين الساقين بالكابل'],abd:['Hip abduction machine','Abduktör makinesi','Máquina de abductores','جهاز الأبدكتور'],
+sdkh:['Dumbbell shoulder press','Dambıl omuz press','Press de hombros con mancuernas','ضغط الكتف بالدمبل'],mil:['Military press','Military press','Press militar','الضغط العسكري'],spr:['Shoulder press machine','Omuz press makinesi','Press de hombros en máquina','جهاز ضغط الكتف'],seit:['Lateral raise','Yana açış','Elevaciones laterales','رفرفة جانبية'],seitk:['Cable lateral raise','Kablo yana açış','Elevación lateral en polea','رفرفة جانبية بالكابل'],face:['Face pulls','Face pull','Face pull','سحب للوجه'],revfly:['Reverse pec deck','Ters pec deck','Pájaros en máquina','فراشة عكسية'],
+curl:['EZ-bar curl','EZ bar curl','Curl con barra Z','بايسبس بالبار المتعرج'],kcurl:['Cable curl','Kablo curl','Curl en polea','بايسبس بالكابل'],bizm:['Biceps curl machine','Biceps makinesi','Máquina de bíceps','جهاز البايسبس'],hammer:['Hammer curl','Hammer curl','Curl martillo','تمرين المطرقة'],trik:['Cable triceps pushdown','Kablo triceps pushdown','Extensión de tríceps en polea','ترايسبس بالكابل للأسفل'],trio:['Overhead cable triceps extension','Kablo ile baş üstü triceps','Extensión de tríceps sobre la cabeza','ترايسبس فوق الرأس بالكابل'],french:['French press','French press','Press francés','الضغط الفرنسي'],
+plank:['Plank','Plank','Plancha','البلانك'],crunch:['Ab crunch machine','Mekik makinesi','Máquina de abdominales','جهاز البطن'],kcrunch:['Cable crunch','Kablo crunch','Crunch en polea','كرنش بالكابل'],beinh:['Hanging leg raise','Asılı bacak kaldırma','Elevación de piernas colgado','رفع الأرجل معلقاً'],
+lauf:['Treadmill','Koşu bandı','Cinta de correr','جهاز المشي'],rad:['Exercise bike','Kondisyon bisikleti','Bicicleta estática','الدراجة الثابتة'],ruder:['Rowing machine','Kürek makinesi','Remo ergómetro','جهاز التجديف'],cross:['Elliptical trainer','Eliptik bisiklet','Elíptica','جهاز الإليبتيكال']};
+const GRP_T={'Brust':['Chest','Göğüs','Pecho','الصدر'],'Rücken':['Back','Sırt','Espalda','الظهر'],'Beine':['Legs','Bacak','Piernas','الأرجل'],'Po':['Glutes','Kalça','Glúteos','الأرداف'],'Schultern':['Shoulders','Omuz','Hombros','الأكتاف'],'Arme':['Arms','Kol','Brazos','الذراعان'],'Bauch':['Abs','Karın','Abdomen','البطن'],'Cardio':['Cardio','Kardiyo','Cardio','كارديو'],'Ganzkörper':['Full body','Tüm vücut','Cuerpo completo','الجسم كاملاً']};
+const EQ_T={'Langhantel':['Barbell','Barbell','Barra','البار'],'Kurzhantel':['Dumbbell','Dambıl','Mancuerna','الدمبل'],'SZ-Stange':['EZ bar','EZ bar','Barra Z','البار المتعرج'],'Maschine':['Machine','Makine','Máquina','جهاز'],'Kabelzug':['Cable','Kablo','Polea','الكابل'],'Körpergewicht':['Bodyweight','Vücut ağırlığı','Peso corporal','وزن الجسم'],'Kettlebell':['Kettlebell','Kettlebell','Pesa rusa','الكيتل بل'],'Cardiogerät':['Cardio machine','Kardiyo aleti','Máquina de cardio','جهاز كارديو'],'Sonstiges':['Other','Diğer','Otros','أخرى']};
+const KIND_T={w:['Gewicht × Wiederholungen','Weight × reps','Ağırlık × tekrar','Peso × repeticiones','وزن × تكرارات'],bw:['Körpergewicht (+ Zusatzgewicht)','Bodyweight (+ extra weight)','Vücut ağırlığı (+ ek ağırlık)','Peso corporal (+ lastre)','وزن الجسم (+ وزن إضافي)'],t:['Halten auf Zeit','Hold for time','Süreli tutma','Mantener por tiempo','ثبات لمدة'],c:['Cardio (Distanz × Zeit)','Cardio (distance × time)','Kardiyo (mesafe × süre)','Cardio (distancia × tiempo)','كارديو (مسافة × وقت)']};
+const ILLN={barbell:['Langhantel','Barbell','Barbell','Barra','البار'],dumbbell:['Kurzhanteln','Dumbbells','Dambıllar','Mancuernas','الدمبلز'],ezbar:['SZ-Stange','EZ bar','EZ bar','Barra Z','البار المتعرج'],kettlebell:['Kettlebell','Kettlebell','Kettlebell','Pesa rusa','الكيتل بل'],cable:['Seilzug-Turm','Cable tower','Kablo istasyonu','Torre de poleas','برج الكابل'],latpull:['Latzug-Station','Lat pulldown station','Lat pulldown istasyonu','Estación de jalón','محطة السحب العلوي'],cablerow:['Kabelrudern','Seated cable row','Kablo row','Remo en polea','التجديف بالكابل'],legpress:['Beinpresse','Leg press','Leg press','Prensa','مكبس الأرجل'],seatpress:['Sitz-Maschine (Drücken / Ziehen)','Seated machine (press / pull)','Oturmalı makine (itme / çekme)','Máquina sentada (empuje / tirón)','جهاز جلوس (دفع / سحب)'],legext:['Bein-Maschine (Strecker / Beuger)','Leg machine (extension / curl)','Bacak makinesi (ekstansiyon / curl)','Máquina de piernas (extensión / curl)','جهاز الأرجل (تمديد / ثني)'],fly:['Butterfly-Maschine','Pec deck machine','Pec deck makinesi','Contractora','جهاز الفراشة'],smith:['Multipresse','Smith machine','Smith makinesi','Multipower','جهاز سميث'],station:['Klimmzug- / Dipstation','Pull-up / dip station','Barfiks / dips istasyonu','Estación de dominadas / fondos','محطة العقلة والديبس'],mat:['Matte & Stoppuhr','Mat & stopwatch','Mat & kronometre','Esterilla y cronómetro','حصيرة وساعة إيقاف'],treadmill:['Laufband','Treadmill','Koşu bandı','Cinta','جهاز المشي'],bike:['Ergometer','Exercise bike','Kondisyon bisikleti','Bicicleta estática','دراجة ثابتة'],rower:['Rudergerät','Rowing machine','Kürek makinesi','Remo','جهاز التجديف'],elliptical:['Crosstrainer','Elliptical','Eliptik','Elíptica','إليبتيكال']};
+const GOALS_T={hyp:[['Muskelaufbau','Muscle gain','Kas kazanımı','Ganar músculo','بناء العضلات'],['Mittlere Wiederholungen bis kurz vors Muskelversagen (1–2 Wdh. Reserve), 10–20 harte Sätze pro Muskel und Woche. Steigere das Gewicht, sobald du alle Sätze am oberen Ende der Spanne schaffst.','Moderate reps close to failure (1–2 reps in reserve), 10–20 hard sets per muscle per week. Increase the weight once you hit the top of the rep range in all sets.','Kas yetmezliğine yakın orta tekrarlar (1–2 tekrar yedek), kas başına haftada 10–20 zorlu set. Tüm setlerde aralığın üst sınırına ulaşınca ağırlığı artır.','Repeticiones medias cerca del fallo (1–2 en reserva), 10–20 series duras por músculo y semana. Sube el peso cuando completes el tope del rango en todas las series.','تكرارات متوسطة قريبة من الفشل العضلي (تكرار أو اثنان احتياط)، و10–20 مجموعة قوية لكل عضلة أسبوعياً. زد الوزن عندما تصل إلى أعلى المدى في كل المجموعات.']],
+str:[['Maximalkraft','Max strength','Maksimal kuvvet','Fuerza máxima','القوة القصوى'],['Schwere Grundübungen zuerst, lange Pausen, saubere Technik. Kleine Steigerungen (1,25–2,5 kg), alle 4–6 Wochen eine leichtere Woche.','Heavy compound lifts first, long rests, clean technique. Small jumps (1.25–2.5 kg) and a lighter week every 4–6 weeks.','Önce ağır temel hareketler, uzun dinlenme, temiz teknik. Küçük artışlar (1,25–2,5 kg) ve her 4–6 haftada bir hafif hafta.','Primero ejercicios básicos pesados, descansos largos y técnica limpia. Subidas pequeñas (1,25–2,5 kg) y una semana ligera cada 4–6 semanas.','التمارين الأساسية الثقيلة أولاً، راحة طويلة، وأداء نظيف. زيادات صغيرة (1.25–2.5 كغ) وأسبوع أخف كل 4–6 أسابيع.']],
+fit:[['Fitness & Gesundheit','Fitness & health','Fitness & sağlık','Forma y salud','اللياقة والصحة'],['2–3 Krafteinheiten pro Woche plus etwa 150 Minuten Ausdauer. Regelmäßigkeit schlägt Härte.','2–3 strength sessions per week plus about 150 minutes of cardio. Consistency beats intensity.','Haftada 2–3 kuvvet antrenmanı ve yaklaşık 150 dakika kardiyo. Düzenlilik yoğunluktan önemlidir.','2–3 sesiones de fuerza por semana y unos 150 minutos de cardio. La constancia gana a la intensidad.','2–3 جلسات قوة أسبوعياً مع نحو 150 دقيقة كارديو. الانتظام أهم من الشدة.']],
+fat:[['Fettabbau / Definition','Fat loss','Yağ yakımı','Perder grasa','حرق الدهون'],['Weiter schwer trainieren, damit die Muskeln bleiben. Das Defizit kommt aus der Ernährung, dazu viel Protein und mehr Schritte oder Cardio.','Keep training heavy to keep your muscle. The deficit comes from your diet, plus plenty of protein and more steps or cardio.','Kasını korumak için ağır antrenmana devam et. Kalori açığı beslenmeden gelir; bol protein ve daha fazla adım ya da kardiyo ekle.','Sigue entrenando pesado para conservar músculo. El déficit viene de la dieta, con mucha proteína y más pasos o cardio.','واصل التمرين بأوزان ثقيلة للحفاظ على عضلاتك. العجز يأتي من الغذاء، مع بروتين وفير ومزيد من المشي أو الكارديو.']],
+end:[['Kraftausdauer','Muscular endurance','Kuvvet dayanıklılığı','Resistencia muscular','التحمل العضلي'],['Viele Wiederholungen, kurze Pausen, gern als Zirkel. Gut als Einstieg oder Ergänzung zum Ausdauersport.','Many reps, short rests, ideally as a circuit. Good as a start or alongside endurance sports.','Çok tekrar, kısa dinlenme, tercihen devre şeklinde. Başlangıç için ya da dayanıklılık sporlarına ek olarak iyi.','Muchas repeticiones, descansos cortos, mejor en circuito. Ideal para empezar o como complemento a deportes de resistencia.','تكرارات كثيرة وراحة قصيرة، ويُفضَّل بشكل دائري. مناسب للبداية أو مكمّلاً لرياضات التحمل.']]};
+const LEVELS_T={beg:['Einsteiger (unter 1 Jahr)','Beginner (under 1 year)','Başlangıç (1 yıldan az)','Principiante (menos de 1 año)','مبتدئ (أقل من سنة)'],mid:['Fortgeschritten (1–3 Jahre)','Intermediate (1–3 years)','Orta seviye (1–3 yıl)','Intermedio (1–3 años)','متوسط (1–3 سنوات)'],pro:['Erfahren (über 3 Jahre)','Advanced (over 3 years)','İleri (3 yıldan fazla)','Avanzado (más de 3 años)','متقدم (أكثر من 3 سنوات)']};
+
+/* ---------- Sprache ---------- */
+const LI={de:0,en:1,tr:2,es:3,ar:4},LOC={de:'de-DE',en:'en-GB',tr:'tr-TR',es:'es-ES',ar:'ar-u-nu-latn'};
+let lang='de';
+const bidi=x=>'\u2066'+x+'\u2069';
+const t=(k,...a)=>{const r=T[k];if(!r){console.error('i18n:'+k);return k}return (r[LI[lang]]||r[0]).replace(/\{(\d)\}/g,(_,i)=>a[i]??'')};
+const tr4=(m,k,de)=>lang==='de'?de:((m[k]||[])[LI[lang]-1]||de);
+const tg=g=>tr4(GRP_T,g,g),te=q=>tr4(EQ_T,q,q),tk=k=>KIND_T[k][LI[lang]],tl=k=>(ILLN[k]||ILLN.mat)[LI[lang]];
+
+/* ---------- Grunddaten ---------- */
+const KEY='eisenbuch.v1'; /* alter Name, bleibt für bestehende Daten */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const pdate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fdate=s=>pdate(s).toLocaleDateString(LOC[lang],{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const sdate=s=>pdate(s).toLocaleDateString(LOC[lang],{day:'2-digit',month:'2-digit'});
+const mkid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=1)=>n==null||n===''||isNaN(n)?'–':Number(n).toLocaleString(LOC[lang],{maximumFractionDigits:d});
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const dur=ms=>{const m=Math.round(ms/60000);return m>=60?t('dur_h',Math.floor(m/60),pad(m%60)):t('dur_m',m)};
+
+const GROUPS=['Brust','Rücken','Beine','Po','Schultern','Arme','Bauch','Cardio','Ganzkörper'];
+const EQUIP=['Langhantel','Kurzhantel','SZ-Stange','Maschine','Kabelzug','Körpergewicht','Kettlebell','Cardiogerät','Sonstiges'];
+const FREE=['Langhantel','Kurzhantel','SZ-Stange','Kettlebell'];
+const KUNIT={w:['kg','u_reps'],bw:['+kg','u_reps'],t:['+kg','u_sec'],c:['km','u_min']};
+const PRE=[['bank','Bankdrücken','Brust','Langhantel','w','barbell'],['schrkh','Schrägbankdrücken','Brust','Kurzhantel','w','dumbbell'],['brpr','Brustpresse','Brust','Maschine','w','seatpress'],['sbrpr','Schrägbank-Brustpresse','Brust','Maschine','w','seatpress'],['fly','Butterfly','Brust','Maschine','w','fly'],['kcross','Cable Crossover','Brust','Kabelzug','w','cable'],['dips','Dips','Brust','Körpergewicht','bw','station'],['dipm','Dip-Maschine','Arme','Maschine','w','seatpress'],
+['klimm','Klimmzüge','Rücken','Körpergewicht','bw','station'],['klimma','Klimmzug-Maschine (unterstützt)','Rücken','Maschine','w','latpull'],['lat','Latzug','Rücken','Kabelzug','w','latpull'],['rudlh','Rudern vorgebeugt','Rücken','Langhantel','w','barbell'],['rudk','Rudern sitzend','Rücken','Kabelzug','w','cablerow'],['rudm','Rudermaschine (Brustauflage)','Rücken','Maschine','w','seatpress'],['kh','Kreuzheben','Rücken','Langhantel','w','barbell'],['ruecken','Rückenstrecker-Maschine','Rücken','Maschine','w','seatpress'],
+['kb','Kniebeuge','Beine','Langhantel','w','barbell'],['smithkb','Kniebeuge an der Multipresse','Beine','Maschine','w','smith'],['hack','Hackenschmidt-Kniebeuge','Beine','Maschine','w','legpress'],['bp','Beinpresse','Beine','Maschine','w','legpress'],['bs','Beinstrecker','Beine','Maschine','w','legext'],['bb','Beinbeuger','Beine','Maschine','w','legext'],['rkh','Rumänisches Kreuzheben','Beine','Langhantel','w','barbell'],['ausf','Ausfallschritte','Beine','Kurzhantel','w','dumbbell'],['wade','Wadenheben','Beine','Maschine','w','seatpress'],
+['hip','Hip Thrust','Po','Langhantel','w','barbell'],['glute','Kickback am Kabel','Po','Kabelzug','w','cable'],['pull','Kabel-Pull-Through','Po','Kabelzug','w','cable'],['abd','Abduktoren-Maschine','Po','Maschine','w','legext'],
+['sdkh','Schulterdrücken','Schultern','Kurzhantel','w','dumbbell'],['mil','Military Press','Schultern','Langhantel','w','barbell'],['spr','Schulterpresse','Schultern','Maschine','w','seatpress'],['seit','Seitheben','Schultern','Kurzhantel','w','dumbbell'],['seitk','Seitheben am Kabel','Schultern','Kabelzug','w','cable'],['face','Face Pulls','Schultern','Kabelzug','w','cable'],['revfly','Reverse Butterfly','Schultern','Maschine','w','fly'],
+['curl','Bizepscurls','Arme','SZ-Stange','w','ezbar'],['kcurl','Bizepscurls am Kabel','Arme','Kabelzug','w','cable'],['bizm','Bizepsmaschine','Arme','Maschine','w','seatpress'],['hammer','Hammercurls','Arme','Kurzhantel','w','dumbbell'],['trik','Trizepsdrücken am Kabel','Arme','Kabelzug','w','cable'],['trio','Trizeps über Kopf am Kabel','Arme','Kabelzug','w','cable'],['french','French Press','Arme','SZ-Stange','w','ezbar'],
+['plank','Unterarmstütz (Plank)','Bauch','Körpergewicht','t','mat'],['crunch','Crunch-Maschine','Bauch','Maschine','w','seatpress'],['kcrunch','Kabel-Crunch','Bauch','Kabelzug','w','cable'],['beinh','Beinheben hängend','Bauch','Körpergewicht','bw','station'],
+['lauf','Laufband','Cardio','Cardiogerät','c','treadmill'],['rad','Ergometer','Cardio','Cardiogerät','c','bike'],['ruder','Rudergerät','Cardio','Cardiogerät','c','rower'],['cross','Crosstrainer','Cardio','Cardiogerät','c','elliptical']];
+const PREILL=Object.fromEntries(PRE.map(x=>[x[0],x[5]])),PRENAME=Object.fromEntries(PRE.map(x=>[x[0],x[1]]));
+const EQILL={'Langhantel':'barbell','Kurzhantel':'dumbbell','SZ-Stange':'ezbar','Kettlebell':'kettlebell','Kabelzug':'cable','Maschine':'seatpress','Körpergewicht':'station','Cardiogerät':'bike','Sonstiges':'mat'};
+const ALT={kb:['hack','bp','smithkb'],bank:['brpr','kcross'],schrkh:['sbrpr','kcross'],fly:['kcross'],kcross:['fly'],dips:['dipm','trik'],klimm:['klimma','lat'],rudlh:['rudm','rudk'],kh:['ruecken','bp'],rkh:['bb','pull'],ausf:['hack','abd'],hip:['glute','pull'],sdkh:['spr'],mil:['spr'],seit:['seitk'],curl:['kcurl','bizm'],hammer:['kcurl','bizm'],kcurl:['bizm'],french:['trio','trik'],trik:['trio','dipm'],plank:['kcrunch','crunch'],beinh:['crunch','kcrunch'],smithkb:['bp'],bp:['hack'],revfly:['face'],face:['revfly']};
+const ILL=(()=>{const F='var(--ink)',Rd='var(--red)',B='var(--blue)',M='var(--mut)';
+ const L=(d,c=F,w=4)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const Q=(x,y,w,h,c=Rd,r=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+ const O=(x,y,r,c=Rd)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const P=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--card)" stroke="'+F+'" stroke-width="3"/>';
+ const st=(x,y,w,n)=>{let r='';for(let i=0;i<n;i++)r+=Q(x,y+i*5.5,w,4,Rd,1);return r};
+ const fl=L('M6 85h108',M,2);
+ return{
+ barbell:fl+L('M6 50h108')+Q(18,28,7,44)+Q(27,34,5,32)+Q(88,34,5,32)+Q(95,28,7,44)+Q(33,46,3,8,F)+Q(84,46,3,8,F),
+ dumbbell:fl+L('M44 36h32')+Q(36,24,8,24)+Q(76,24,8,24)+Q(30,28,6,16)+Q(84,28,6,16)+L('M48 72h24')+Q(40,63,8,20)+Q(72,63,8,20),
+ ezbar:fl+L('M6 50H30L36 42L44 58L52 42L60 58L68 42L76 58L84 42L90 50H114')+Q(14,30,7,40)+Q(22,35,5,30)+Q(93,35,5,30)+Q(99,30,7,40),
+ kettlebell:fl+L('M46 46C43 16 77 16 74 46',F,7)+O(60,60,22)+Q(48,80,24,5,F,1),
+ cable:fl+Q(14,6,14,79,F)+st(17,48,8,6)+L('M28 12H84')+P(84,17)+L('M84 22V58',M,2)+L('M74 61h20',Rd,6),
+ latpull:fl+Q(8,6,12,79,F)+st(10,50,8,6)+L('M20 10H86')+P(86,15)+L('M86 20V31',M,2)+L('M62 33h48',Rd,6)+Q(62,50,26,7,B,3)+L('M75 57V63',F,3)+Q(58,63,34,7,B,3)+L('M75 70V85M64 85h22'),
+ cablerow:fl+Q(98,8,12,77,F)+st(100,50,8,6)+Q(12,60,58,7,B,3)+L('M22 67V85M60 67V85')+L('M80 50L86 76',F,6)+L('M98 64H58',M,2)+L('M58 57v13',Rd,6),
+ legpress:fl+L('M30 85L104 18')+L('M40 85L112 26',F,3)+'<rect x="70" y="28" width="28" height="9" rx="2" fill="'+Rd+'" transform="rotate(-42 84 32)"/>'+L('M8 72H32',B,8)+L('M10 72L6 50',B,8)+L('M20 76V85'),
+ seatpress:fl+Q(86,8,14,77,F)+st(89,50,8,6)+Q(32,60,32,7,B,3)+L('M48 67V85M36 85h24')+Q(60,22,7,40,B,3)+L('M86 22H72L36 30',Rd,6)+L('M36 23v14',Rd,6),
+ legext:fl+Q(88,18,12,67,F)+st(90,54,8,4)+Q(30,54,36,7,B,3)+Q(62,22,7,34,B,3)+L('M46 61V85M34 85h24')+L('M32 58L26 78')+O(26,79,6)+O(36,48,5),
+ fly:L('M18 8H102')+L('M20 8V85M100 8V85',F,3)+Q(52,20,16,40,B,4)+Q(44,58,32,7,B,3)+L('M60 65V85M48 85h24')+L('M52 28L26 20V46',Rd,6)+L('M68 28L94 20V46',Rd,6)+fl,
+ smith:fl+L('M24 6V85M96 6V85')+L('M18 6H102')+L('M8 44H112')+Q(10,30,7,28)+Q(103,30,7,28)+Q(36,64,48,7,B,3)+L('M44 71V85M76 71V85',F,3),
+ station:L('M24 85V8M96 85V8')+L('M16 10H104',Rd,6)+L('M24 48H44M96 48H76',Rd,6)+Q(52,28,16,30,B,4)+L('M12 85h24M84 85h24'),
+ mat:fl+Q(12,72,96,9,B,3)+'<circle cx="60" cy="40" r="18" fill="none" stroke="'+F+'" stroke-width="4"/>'+L('M60 40V29M60 40l7 5',Rd,4)+L('M53 16h14M60 16v6'),
+ treadmill:'<path d="M8 78L90 68L93 76L11 85Z" fill="'+B+'"/>'+L('M86 70L96 24')+Q(86,14,24,11,Rd,2)+L('M95 36H72')+fl,
+ bike:O(30,60,15)+O(30,60,5,'var(--card)')+L('M30 60L54 46L76 66M54 46L52 26')+L('M44 24h17',B,7)+L('M30 60L26 30')+L('M18 28h17',F,5)+L('M12 85h40M60 85h40')+L('M30 75V85M76 66V85'),
+ rower:L('M12 72H106')+L('M16 72V85M102 72V85')+O(24,56,15)+O(24,56,5,'var(--card)')+Q(66,62,22,8,B,3)+L('M46 72L52 54',F,6)+L('M34 52H54',M,2)+L('M54 46v12',Rd,5)+fl,
+ elliptical:fl+O(94,62,14)+O(94,62,5,'var(--card)')+L('M20 85L94 70')+Q(40,66,22,6,B,3)+Q(64,61,22,6,B,3)+L('M50 66L60 18M74 61L66 18',F,4)+L('M22 85L30 30')+Q(20,20,22,11,Rd,2)};})();
+const illOf=e=>e?(e.ill||PREILL[e.id]||EQILL[e.equip]||'mat'):'mat';
+const illSvg=k=>'<svg viewBox="0 0 120 90" role="img" aria-label="'+esc(tl(k))+'">'+(ILL[k]||ILL.mat)+'</svg>';
+
+const GOALS={hyp:{sets:3,reps:'8-12',rest:90,prot:1.8,kcal:300},str:{sets:5,reps:'3-5',rest:180,prot:1.8,kcal:200},fit:{sets:3,reps:'10-15',rest:60,prot:1.4,kcal:0},fat:{sets:3,reps:'8-15',rest:60,prot:2.0,kcal:-400},end:{sets:3,reps:'15-20',rest:45,prot:1.5,kcal:0}};
+const gName=k=>GOALS_T[k][0][LI[lang]],gTip=k=>GOALS_T[k][1][LI[lang]];
+const LEVELS={beg:-1,mid:0,pro:1};
+const TPLS={
+ fb:{days:'2–3',p:[['p_fbA',['kb','bank','rudk','sdkh','curl','plank']],['p_fbB',['rkh','brpr','lat','seit','trik','beinh']]]},
+ s3:{days:'3',p:[['p_cb',['bank','schrkh','fly','kcross','curl','hammer']],['p_rst',['lat','rudk','rudlh','sdkh','seit','trik','french','kcrunch']],['p_lb',['kb','bp','rkh','bs','bb','wade','beinh','plank']]]},
+ s4:{days:'4',p:[['p_cb',['bank','schrkh','fly','curl','hammer']],['p_bt',['klimm','rudlh','rudk','trik','french']],['p_sa',['sdkh','seit','face','revfly','kcrunch','plank']],['p_legs',['kb','bp','rkh','bs','bb','wade']]]},
+ ul:{days:'4',p:[['p_upA',['bank','rudlh','sdkh','lat','seit','trik','curl']],['p_loA',['kb','rkh','bp','bb','wade','plank']],['p_upB',['schrkh','rudk','mil','klimm','face','french','hammer']],['p_loB',['kh','bp','ausf','bs','hip','crunch']]]},
+ ppl:{days:'3–6',p:[['p_push',['bank','schrkh','sdkh','seit','fly','trik']],['p_pull',['kh','klimm','rudk','face','curl','hammer']],['p_legs',['kb','bp','rkh','bb','wade','beinh']]]}};
+const COMPOUND=new Set(['bank','kb','kh','rkh','mil','rudlh','klimm','bp','hip','schrkh','dips','brpr','sbrpr','hack','smithkb','spr','lat','rudk']);
+
+const fresh=()=>({v:1,updatedAt:0,profile:{name:'',birth:'',sex:'m',height:'',goal:'hyp',level:'beg',days:3},weights:[],
+ settings:{rest:90,restEx:120,step:2.5,bar:20,plates:'25,20,15,10,5,2.5,1.25',allow:EQUIP.slice(),lang:'',guided:true,sound:true,buffer:10,warm:{on:true,ex:'lauf',min:15}},
+ exercises:PRE.map(([id,name,group,equip,kind])=>({id,name,group,equip,kind,setup:'',notes:''})),photos:{},plans:[],sessions:[],active:null});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.exercises)S=fresh();
+function migrate(){const f=fresh().settings;S.settings={...f,...S.settings,warm:{...f.warm,...(S.settings||{}).warm}};
+ const have=new Set(S.exercises.map(e=>e.id));for(const [id,name,group,equip,kind] of PRE)if(!have.has(id))S.exercises.push({id,name,group,equip,kind,setup:'',notes:''});
+ if(S.active&&!S.active.mode)S.active.mode='list'}
+migrate();
+const ui={view:'training',editPlan:null,editEx:null,q:'',grp:'',statEx:null,open:{},showAll:false};
+
+function setLang(l){lang=LI[l]!=null?l:'de';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#langSel').value=lang;
+ for(const el of document.querySelectorAll('[data-i]'))el.textContent=t(el.dataset.i);$('#dataBtn').textContent=t('data');if(!cloud.col)setSync(t('sync_local'))}
+const autoLang=()=>{const n=(navigator.language||'de').slice(0,2);return LI[n]!=null?n:'de'};
+
+let storeWarn=false;
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storeWarn=false}catch(e){if(!storeWarn)toast(t('store_full'));storeWarn=true}schedulePush()}
+function toast(x){const el=$('#toast');el.textContent=x;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2600)}
+const exById=id=>S.exercises.find(e=>e.id===id);
+const exName=id=>{const e=exById(id);if(!e)return t('deleted_ex');if(lang!=='de'&&PRENAME[id]===e.name&&EXN[id])return EXN[id][LI[lang]-1];return e.name};
+const KU=id=>{const u=KUNIT[exById(id)?.kind||'w'];return{a:u[0],b:t(u[1])}};
+const age=()=>{const b=S.profile.birth;if(!b)return null;const d=pdate(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a};
+const curW=()=>{const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);return w.length?w[w.length-1].kg:null};
+const goal=()=>GOALS[S.profile.goal]||GOALS.hyp;
+const allowed=id=>{const e=exById(id);return !e||S.settings.allow.includes(e.equip)};
+function swapEx(id,used){if(allowed(id)&&!used.has(id))return id;for(const a of ALT[id]||[])if(exById(a)&&allowed(a)&&!used.has(a))return a;return null}
+const noFree=()=>FREE.every(f=>!S.settings.allow.includes(f));
+const range=r=>{const m=String(r||'').match(/(\d+)\s*[-–]\s*(\d+)/);if(m)return[+m[1],+m[2]];const n=parseInt(r);return isNaN(n)?[8,12]:[n,n]};
+const e1rm=(w,r)=>w>0&&r>0&&r<=15?w*(1+r/30):0;
+const vol=s=>s.ex.reduce((a,e)=>KU(e.ex).a==='km'?a:a+e.sets.reduce((b,x)=>b+(x.w||0)*(x.r||0),0),0);
+const weekStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+function estimate(items,warmSec){let work=0,rest=0;const n=items.length;
+ items.forEach((i,ix)=>{const k=exById(i.ex)?.kind||'w',[lo,hi]=range(i.reps),avg=(lo+hi)/2,sets=Math.max(0,+i.sets||0);if(!sets)return;
+  work+=sets*(k==='c'?avg*60:k==='t'?avg+15:avg*4+20);rest+=Math.max(0,sets-1)*(+i.rest||0);if(ix<n-1)rest+=+S.settings.restEx||0});
+ const change=n*60,buf=(work+rest+change)*(+S.settings.buffer||0)/100+change,total=warmSec+work+rest+buf;return{total,warm:warmSec,work,rest,buf}}
+const warmSec=()=>S.settings.warm.on?(+S.settings.warm.min||0)*60:0;
+const planEst=p=>estimate(p.items,warmSec());
+const mins=sec=>t('dur_m',Math.round(sec/60));
+const fmtTotal=sec=>{const m=Math.ceil(sec/300)*5;return m<60?t('dur_m',m):m%60?t('dur_h',Math.floor(m/60),pad(m%60)):t('dur_hh',m/60)};
+const estLine=e=>esc(t('dur_est',fmtTotal(e.total)));
+const estBreak=e=>esc(t('dur_break',mins(e.warm),mins(e.work),mins(e.rest),mins(e.buf)));
+function activeLeft(a){const w=a.warm&&!a.warm.done?(a.warm.end?Math.max(0,(a.warm.end-Date.now())/1000):a.warm.left):0;
+ const items=a.ex.map(e=>({ex:e.ex,reps:e.reps,rest:e.rest,sets:e.sets.filter(x=>!x.done&&!x.skip).length})).filter(i=>i.sets);
+ return estimate(items,w).total+(a.rest?Math.max(0,(a.rest.end-Date.now())/1000):0)}
+const byDate=()=>[...S.sessions].sort((a,b)=>(b.date+b.start)>(a.date+a.start)?1:-1);
+
+/* ---------- Vorschläge ---------- */
+function lastFor(exId){for(const s of byDate()){const e=s.ex.find(x=>x.ex===exId&&x.sets.length);if(e)return{s,e}}return null}
+function suggest(exId,reps){
+ const l=lastFor(exId);if(!l)return{w:null,txt:t('first_time')};
+ const k=exById(exId)?.kind||'w',sets=l.e.sets,[lo,hi]=range(reps),step=+S.settings.step||2.5;
+ const top=Math.max(...sets.map(x=>x.w||0)),last=sets.map(x=>(x.w!=null?nf(x.w)+'×':'')+(x.r??'–')).join(' · ');
+ const base=t('last_time',sdate(l.s.date),last);
+ if(k==='c')return{w:top||null,txt:base,sug:t('sug_c')};
+ if(k==='t')return{w:top||null,txt:base,sug:t('sug_t')};
+ if(sets.every(x=>(x.r||0)>=hi))return{w:top+step,txt:base,sug:t('sug_up',nf(top+step,2)+' '+(k==='bw'?t('kg_extra'):'kg'))};
+ if(sets.some(x=>(x.r||0)<lo))return{w:top,txt:base,sug:t('sug_hold')};
+ return{w:top,txt:base,sug:t('sug_rep')};
+}
+
+/* ---------- Training ---------- */
+function startWorkout(planId,fromId){
+ let items=[],name=t('free_training');
+ if(planId){const p=S.plans.find(x=>x.id===planId);if(p){name=p.name;items=p.items.map(i=>({...i}))}}
+ if(fromId){const s=S.sessions.find(x=>x.id===fromId);if(s){name=s.name;items=s.ex.map(e=>({ex:e.ex,sets:e.sets.length,reps:e.reps||goal().reps,rest:e.rest||S.settings.rest}))}}
+ const w=S.settings.warm;
+ S.active={id:mkid(),date:today(),start:Date.now(),planId:planId||null,name,note:'',mode:S.settings.guided?'guide':'list',
+  warm:w.on?{ex:w.ex,min:+w.min||15,left:(+w.min||15)*60,end:null,done:false}:null,rest:null,ex:items.map(i=>mkEntry(i))};
+ save();wake();go('training');
+}
+function mkEntry(i){const sg=suggest(i.ex,i.reps);const l=lastFor(i.ex);const n=Math.max(1,+i.sets||3);
+ return{ex:i.ex,reps:i.reps||goal().reps,rest:i.rest!=null&&i.rest!==''?+i.rest:+S.settings.rest,sets:Array.from({length:n},(_,k)=>({w:sg.w??(l?.e.sets[k]?.w??null),r:null,done:false}))}}
+const cursor=a=>{if(a.warm&&!a.warm.done)return{warm:true};for(let ei=0;ei<a.ex.length;ei++)for(let si=0;si<a.ex[ei].sets.length;si++){const x=a.ex[ei].sets[si];if(!x.done&&!x.skip)return{ei,si}}return null};
+const repFallback=(e,si)=>{const l=lastFor(e.ex);return l?.e.sets[si]?.r??range(e.reps)[1]};
+function completeSet(ei,si){const a=S.active,e=a.ex[ei],x=e.sets[si];x.done=true;if(x.r==null)x.r=repFallback(e,si);
+ const nx=e.sets[si+1];if(nx&&nx.w==null)nx.w=x.w;
+ const c=cursor(a);if(c&&!c.warm){const same=c.ei===ei,sec=same?e.rest:+S.settings.restEx;if(sec>0)a.rest={end:Date.now()+sec*1000,total:sec,ex:!same}}}
+async function finishWorkout(){
+ const a=S.active;if(!a)return;
+ const ex=a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length);
+ if(!ex.length){if(await ask(t('discard_q'),t('discard'))){S.active=null;save();render()}return}
+ S.sessions.push({id:a.id,date:a.date,start:a.start,end:Date.now(),planId:a.planId,name:a.name,note:a.note,warm:a.warm&&a.warm.done?{ex:a.warm.ex,min:a.warm.min}:undefined,ex:ex.map(e=>({ex:e.ex,reps:e.reps,rest:e.rest,sets:e.sets.map(({w,r})=>({w,r}))}))});
+ S.active=null;save();toast(t('saved_training'));render();
+}
+let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+
+/* Ton */
+let actx=null;
+document.addEventListener('pointerdown',()=>{if(!actx)try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{capture:true});
+function beep(){if(!S.settings.sound)return;try{if(actx){[0,.25,.5].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1175:880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.2);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.22)})}}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+
+/* Takt: Pausen, Aufwärmen, Laufzeit */
+setInterval(()=>{const a=S.active,bar=$('#timer');
+ if(a&&a.rest){const l=(a.rest.end-Date.now())/1000;
+  const inGuide=ui.view==='training'&&a.mode==='guide';bar.classList.toggle('on',!inGuide);
+  $('#tleft').textContent=mmss(l);$('#tprog').style.width=Math.max(0,100*l/a.rest.total)+'%';
+  const rb=$('#rleft');if(rb){rb.textContent=mmss(l);const c=$('#rarc');if(c)c.style.strokeDashoffset=String(553*(1-Math.max(0,l)/a.rest.total))}
+  if(l<=0){a.rest=null;save();beep();toast(t('rest_over'));bar.classList.remove('on');if(ui.view==='training')render()}}
+ else bar.classList.remove('on');
+ if(a&&a.warm&&a.warm.end){const l=(a.warm.end-Date.now())/1000,el=$('#wleft');if(el)el.textContent=mmss(l);const c=$('#warc');if(c)c.style.strokeDashoffset=String(553*(1-Math.max(0,l)/(a.warm.min*60)));
+  if(l<=0){a.warm.done=true;a.warm.end=null;a.warm.left=0;save();beep();toast(t('warm_over'));if(ui.view==='training')render()}}
+ const el=$('#elapsed');if(el&&a)el.textContent=dur(Date.now()-a.start);const lf=$('#left');if(lf&&a)lf.textContent=t('remaining',fmtTotal(activeLeft(a)))},250);
+
+/* ---------- Pläne aus Vorlagen ---------- */
+function buildTpl(key){const p=S.profile,g=goal(),lv=LEVELS[p.level]??-1;
+ return TPLS[key].p.map(([nk,ids0])=>{const used=new Set(),ids=[];for(const x of ids0){const y=swapEx(x,used);if(y){used.add(y);ids.push(y)}}
+  const items=ids.map((ex,i)=>{let sets=g.sets,reps=g.reps,rest=g.rest;
+   if(p.goal==='str'&&i>1){sets=3;reps='6-10';rest=120}
+   if(p.goal==='hyp'&&i===0)sets++;
+   if(COMPOUND.has(ex))sets+=lv;else if(lv<0)sets=Math.max(2,sets-1);
+   if(exById(ex)?.kind==='t')reps='30-60';
+   return{ex,sets:Math.max(2,sets),reps,rest}});
+  if(['fit','fat'].includes(p.goal)){const c=['rad','cross','ruder','lauf'].find(x=>allowed(x)&&x!==S.settings.warm.ex);if(c)items.push({ex:c,sets:1,reps:'15-20',rest:0})}
+  return{id:mkid(),name:t(nk)+' · '+gName(p.goal),items}})}
+function autoTpl(){const d=+S.profile.days||3,l=S.profile.level;return d<=2?'fb':d===3?(l==='beg'?'fb':'s3'):d===4?(l==='pro'?'s4':'ul'):'ppl'}
+
+/* ---------- Dialoge ---------- */
+let dlgRes=null;
+function openDlg(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('button');f&&f.focus()}
+function closeDlg(v){$('#ov').classList.remove('on');if(dlgRes){const r=dlgRes;dlgRes=null;r(v)}}
+function ask(msg,ok){return new Promise(res=>{dlgRes=res;openDlg('<p style="font-size:18px;margin-top:0">'+esc(msg)+'</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="dlgno">'+t('cancel')+'</button><button class="btn pri" data-act="dlgyes">'+esc(ok||t('ok'))+'</button></div>')})}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeDlg(false)});
+
+/* ---------- Bausteine ---------- */
+const exOptions=sel=>GROUPS.map(g=>{const l=S.exercises.filter(e=>e.group===g&&(allowed(e.id)||e.id===sel)).sort((a,b)=>exName(a.id).localeCompare(exName(b.id),LOC[lang]));return l.length?'<optgroup label="'+esc(tg(g))+'">'+l.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===sel?' selected':'')+'>'+esc(exName(e.id))+'</option>').join('')+'</optgroup>':''}).join('');
+const thumb=id=>S.photos[id]?'<img class="thumb" alt="" src="'+S.photos[id]+'">':'<div class="thumb">'+illSvg(illOf(exById(id)))+'</div>';
+const bigPic=(e,hint=true)=>S.photos[e.id]?'<img class="photo" alt="'+esc(t('photo_alt'))+'" src="'+S.photos[e.id]+'">':'<div class="ill">'+illSvg(illOf(e))+'</div>'+(hint?'<p class="mut sm" style="margin:6px 0 0">'+esc(t('ill_hint',tl(illOf(e))))+'</p>':'');
+const opts=(o,v)=>Object.entries(o).map(([k,n])=>'<option value="'+k+'"'+(String(v)===k?' selected':'')+'>'+esc(n)+'</option>').join('');
+const goalOpts=()=>Object.fromEntries(Object.keys(GOALS).map(k=>[k,gName(k)]));
+const levelOpts=()=>Object.fromEntries(Object.keys(LEVELS).map(k=>[k,LEVELS_T[k][LI[lang]]]));
+const cardioOpts=()=>Object.fromEntries(S.exercises.filter(e=>e.kind==='c').map(e=>[e.id,exName(e.id)]));
+
+function barbell(done,target){
+ const n=Math.max(target,done,1),pw=Math.min(18,90/n);let L='',R='';
+ for(let i=0;i<n;i++){const on=i<done,h=72-i*3,x=150-14-(i+1)*(pw+3),y=60-h/2;
+  const f=on?'var(--red)':'none',st=on?'var(--red)':'var(--line)';
+  L+='<rect x="'+x+'" y="'+y+'" width="'+pw+'" height="'+h+'" rx="3" fill="'+f+'" stroke="'+st+'" stroke-width="2"/>';
+  R+='<rect x="'+(450+14+i*(pw+3)+3)+'" y="'+y+'" width="'+pw+'" height="'+h+'" rx="3" fill="'+f+'" stroke="'+st+'" stroke-width="2"/>'}
+ return '<svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+esc(t('week_aria',done,target))+'"><rect x="10" y="55" width="580" height="10" rx="5" fill="var(--mut)"/><rect x="136" y="48" width="14" height="24" rx="2" fill="var(--ink)"/><rect x="450" y="48" width="14" height="24" rx="2" fill="var(--ink)"/>'+L+R+'<path d="M190 60h220" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 5"/></svg>';
+}
+const ring=(id,arc,txt,frac)=>'<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--chip)" stroke-width="14"/><circle id="'+arc+'" cx="100" cy="100" r="88" fill="none" stroke="var(--red)" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" style="stroke-dashoffset:'+(553*(1-frac))+'"/></svg><b id="'+id+'">'+txt+'</b></div>';
+
+/* ---------- Training: Start ---------- */
+function vTraining(){
+ const a=S.active;
+ if(a)return a.mode==='guide'?vGuide(a):vActive(a);
+ const ws=weekStart(new Date()),wk=S.sessions.filter(s=>pdate(s.date)>=ws).length,target=+S.profile.days||3,g=S.profile.goal;
+ const plans=S.plans.map(p=>{const last=byDate().find(s=>s.planId===p.id);return{p,last:last?last.date:''}}).sort((x,y)=>x.last<y.last?-1:x.last>y.last?1:0);
+ const next=plans[0];
+ let h='<section class="card"><div class="week"><div><h2>'+t('this_week')+'</h2><div class="mut sm">'+esc(t('goal_line',gName(g),target))+'</div></div><b>'+wk+'<span class="mut" style="font-size:24px"> / '+target+'</span></b></div><div class="bar">'+barbell(wk,target)+'</div>'
+ +'<p class="mut sm" style="margin:0">'+(wk>=target?t('week_done'):t('week_hint'))+'</p></section>';
+ if(!S.plans.length){
+  h+='<section class="card"><h3>'+t('lets_go')+'</h3><p>'+t('lets_go_txt')+'</p><div class="grid3">'
+  +'<label>'+t('goal')+'<select data-pr="goal">'+opts(goalOpts(),S.profile.goal)+'</select></label>'
+  +'<label>'+t('level')+'<select data-pr="level">'+opts(levelOpts(),S.profile.level)+'</select></label>'
+  +'<label>'+t('days_week')+'<select data-pr="days">'+opts({2:'2',3:'3',4:'4',5:'5',6:'6'},S.profile.days)+'</select></label></div>'
+  +'<label style="margin-top:12px">'+t('equipment')+'<select id="eqMode"><option value="all">'+t('eq_all')+'</option><option value="nofree"'+(noFree()?' selected':'')+'>'+t('eq_nofree')+'</option></select></label>'
+  +'<label class="chk" style="margin-top:8px"><input type="checkbox" data-wm="on"'+(S.settings.warm.on?' checked':'')+'>'+esc(t('warm_line',S.settings.warm.min,exName(S.settings.warm.ex)))+'</label>'
+  +'<div class="row" style="margin-top:12px"><button class="btn pri" data-act="gen">'+t('make_plans')+'</button><button class="btn" data-act="go" data-v="plaene">'+t('templates')+'</button><button class="btn ghost" data-act="start">'+t('no_plan')+'</button><button class="btn ghost" data-act="demo">'+t('demo')+'</button></div></section>';
+ }else{
+  h+='<section class="card"><div class="row sp"><h3>'+t('start_training')+'</h3><button class="btn sm ghost" data-act="start">'+t('free_training')+'</button></div><ul class="list" style="margin-top:8px">'
+  +plans.map(({p,last})=>'<li><div style="flex:1"><b>'+esc(p.name)+'</b>'+(next&&next.p===p?' <span class="sug" style="margin:0">'+t('next_up')+'</span>':'')+'<div class="mut sm">'+t('n_ex',p.items.length)+' · '+estLine(planEst(p))+' · '+(last?t('last_on',sdate(last)):t('never'))+'</div></div><button class="btn pri" data-act="start" data-id="'+p.id+'">'+t('start')+'</button></li>').join('')+'</ul></section>';
+ }
+ h+='<section class="card"><h3>'+t('tip_goal')+'</h3><p style="margin:6px 0 0">'+esc(gTip(g))+'</p>'+(S.settings.warm.on?'<p class="mut sm" style="margin:8px 0 0">'+esc(t('warm_why'))+'</p>':'')+'</section>';
+ const recent=byDate().slice(0,3);
+ if(recent.length)h+='<section class="card"><h3>'+t('recent')+'</h3><ul class="list">'+recent.map(s=>'<li><div style="flex:1"><b>'+esc(s.name)+'</b><div class="mut sm">'+fdate(s.date)+' · '+dur(s.end-s.start)+' · '+t('volume_kg',nf(vol(s),0))+'</div></div><button class="btn sm" data-act="repeat" data-id="'+s.id+'">'+t('repeat')+'</button></li>').join('')+'</ul></section>';
+ return h;
+}
+
+/* ---------- Training: geführt ---------- */
+function vGuide(a){
+ const c=cursor(a),total=(a.warm?1:0)+a.ex.reduce((n,e)=>n+e.sets.filter(x=>!x.skip).length,0),done=(a.warm&&a.warm.done?1:0)+a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0);
+ let h='<div class="gtop"><div><b style="font:700 22px var(--hf)">'+esc(a.name)+'</b><div class="mut sm">'+t('step_of',Math.min(done+1,total),total)+' · '+t('running_for','<span id="elapsed">'+dur(Date.now()-a.start)+'</span>')+' · <span id="left">'+esc(t('remaining',fmtTotal(activeLeft(a))))+'</span></div></div><div class="row"><button class="btn sm ghost" data-act="mode" data-m="list">'+t('list_view')+'</button><button class="btn sm ghost dang" data-act="cancel">'+t('cancel')+'</button><button class="btn sm pri" data-act="finish">'+t('end')+'</button></div></div><div class="gprog"><i style="width:'+(100*done/Math.max(1,total))+'%"></i></div>';
+ if(a.rest&&a.rest.end>Date.now()&&c&&!c.warm){const e=a.ex[c.ei],l=(a.rest.end-Date.now())/1000;
+  return h+'<section class="gcard"><h2>'+(a.rest.ex?t('rest_ex'):t('rest'))+'</h2>'+ring('rleft','rarc',mmss(l),Math.max(0,l/a.rest.total))
+  +'<p style="font-size:18px;font-weight:600;margin:4px 0">'+esc(a.rest.ex?t('next_ex',exName(e.ex)):t('next_set',c.si+1,exName(e.ex)))+'</p>'+(a.rest.ex?'<div class="gpic" style="max-width:260px;margin:8px auto">'+bigPic(exById(e.ex)||{id:e.ex},false)+'</div>':'')
+  +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="radd" data-d="-15">−15 s</button><button class="btn" data-act="radd" data-d="15">+15 s</button></div><button class="btn pri xl" style="margin-top:14px" data-act="rskip">'+t('skip_rest')+' →</button></section>';}
+ if(!c){const sets=a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0);
+  return h+'<section class="gcard"><div class="bar">'+barbell(3,3)+'</div><h2>'+t('all_done')+'</h2><p class="mut">'+esc(t('all_done_txt',sets,dur(Date.now()-a.start)))+'</p><label style="text-align:start">'+t('note')+'<textarea id="wnote" placeholder="'+esc(t('note_ph'))+'">'+esc(a.note)+'</textarea></label><button class="btn pri xl" style="margin-top:14px" data-act="finish">'+t('save_training')+'</button></section>';}
+ if(c.warm){const w=a.warm,ex=exById(w.ex)||{id:w.ex,equip:'Cardiogerät'},l=w.end?(w.end-Date.now())/1000:w.left;
+  return h+'<section class="gcard"><div class="gset">'+t('warmup')+'</div><h2>'+esc(exName(w.ex))+'</h2><p class="mut" style="margin:0 0 6px">'+esc(t('warm_txt',w.min,exName(w.ex)))+'</p>'
+  +ring('wleft','warc',mmss(l),Math.max(0,Math.min(1,l/(w.min*60))))
+  +'<div class="row" style="justify-content:center"><button class="btn" data-act="wtoggle">'+(w.end?t('timer_pause'):t('timer_start'))+'</button><button class="btn" data-act="wmin" data-d="-1">−1 '+t('u_min')+'</button><button class="btn" data-act="wmin" data-d="1">+1 '+t('u_min')+'</button></div>'
+  +'<button class="btn pri xl" style="margin-top:14px" data-act="wdone">✓ '+t('done_next')+'</button><div class="gpic" style="max-width:240px;margin:14px auto 0">'+bigPic(ex,false)+'</div></section>';}
+ const e=a.ex[c.ei],x=e.sets[c.si],ex=exById(e.ex),u=KU(e.ex),sg=suggest(e.ex,e.reps),ph=repFallback(e,c.si),firstEx=c.ei===0&&c.si===0;
+ const stepW=e.ex&&ex&&ex.kind==='c'?.5:(+S.settings.step||2.5),stepR=ex&&ex.kind==='t'?5:1;
+ return h+'<section class="gcard"><div class="gpic">'+bigPic(ex||{id:e.ex},false)+'</div><h2>'+esc(exName(e.ex))+'</h2>'
+ +(ex&&ex.setup?'<div class="hint"><b>'+t('setting')+':</b> '+esc(ex.setup)+'</div>':'')
+ +'<div class="gset">'+t('set_of',c.si+1,e.sets.filter(s=>!s.skip).length)+' · '+esc(t('target',bidi(e.reps)+' '+u.b))+'</div>'
+ +'<div class="hint">'+esc(sg.txt)+'</div>'+(sg.sug?'<span class="sug">'+esc(sg.sug)+'</span>':'')+(firstEx&&ex&&ex.kind==='w'?'<div class="hint" style="margin-top:6px">'+esc(t('warmup_sets'))+'</div>':'')
+ +'<div class="gin"><label>'+u.a+'<div class="step"><button data-act="gstep" data-f="w" data-d="-'+stepW+'" aria-label="−">−</button><input id="gw" inputmode="decimal" data-ws="'+c.ei+','+c.si+',w" value="'+(x.w??'')+'" placeholder="0"><button data-act="gstep" data-f="w" data-d="'+stepW+'" aria-label="+">+</button></div></label>'
+ +'<label>'+u.b+'<div class="step"><button data-act="gstep" data-f="r" data-d="-'+stepR+'" aria-label="−">−</button><input id="gr" inputmode="numeric" data-ws="'+c.ei+','+c.si+',r" value="'+(x.r??'')+'" placeholder="'+ph+'"><button data-act="gstep" data-f="r" data-d="'+stepR+'" aria-label="+">+</button></div></label></div>'
+ +'<button class="btn pri xl" data-act="gdone">✓ '+t('set_done')+'</button>'
+ +'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm ghost" data-act="addset" data-e="'+c.ei+'">'+t('add_set')+'</button><button class="btn sm ghost" data-act="gskip">'+t('skip_ex')+'</button>'+(ex?'<button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button>':'')+'</div></section>';
+}
+
+/* ---------- Training: Liste ---------- */
+function vActive(a){
+ const done=a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0),all=a.ex.reduce((n,e)=>n+e.sets.length,0);
+ let h='<section class="card" style="border-color:var(--red)"><div class="row sp"><div><h2>'+esc(a.name)+'</h2><div class="mut sm">'+t('running_for','<span id="elapsed">'+dur(Date.now()-a.start)+'</span>')+' · '+t('sets_progress',done,all)+' · <span id="left">'+esc(t('remaining',fmtTotal(activeLeft(a))))+'</span></div></div><div class="row"><button class="btn sm ghost" data-act="mode" data-m="guide">'+t('guide_view')+'</button><button class="btn ghost dang sm" data-act="cancel">'+t('cancel')+'</button><button class="btn pri" data-act="finish">'+t('end')+'</button></div></div></section>';
+ if(a.warm&&!a.warm.done)h+='<section class="card"><div class="row sp"><div><b>'+t('warmup')+'</b><div class="mut sm">'+esc(t('warm_line',a.warm.min,exName(a.warm.ex)))+'</div></div><button class="btn" data-act="mode" data-m="guide">'+t('timer_start')+'</button><button class="btn sm ghost" data-act="wdone">✓</button></div></section>';
+ h+=a.ex.map((e,ei)=>{const ex=exById(e.ex),u=KU(e.ex),sg=suggest(e.ex,e.reps);
+  return '<article class="ex"><div class="exh">'+thumb(e.ex)+'<div style="flex:1"><h3>'+(ei+1)+'. '+esc(exName(e.ex))+'</h3><div class="hint">'+esc(t('target',bidi(e.reps)+' '+u.b))+' · '+esc(t('pause_x',mmss(e.rest)))+(ex&&ex.setup?' · <b>'+t('setting')+':</b> '+esc(ex.setup):'')+'</div><div class="hint">'+esc(sg.txt)+'</div>'+(sg.sug?'<span class="sug">'+esc(sg.sug)+'</span>':'')+'</div></div>'
+  +'<table class="sets"><thead><tr><th>'+t('th_set')+'</th><th>'+u.a+'</th><th>'+u.b+'</th><th></th></tr></thead><tbody>'
+  +e.sets.map((x,si)=>'<tr class="'+(x.done?'done':'')+'"><td>'+(si+1)+'</td><td><input inputmode="decimal" aria-label="'+u.a+' '+(si+1)+'" data-ws="'+ei+','+si+',w" value="'+(x.w??'')+'" placeholder="0"></td><td><input inputmode="numeric" aria-label="'+u.b+' '+(si+1)+'" data-ws="'+ei+','+si+',r" value="'+(x.r??'')+'" placeholder="'+repFallback(e,si)+'"></td><td><button class="chkb" data-act="done" data-e="'+ei+'" data-s="'+si+'" aria-label="'+esc(t('check_set'))+'">✓</button></td></tr>').join('')
+  +'</tbody></table><div class="exf"><button class="btn sm" data-act="addset" data-e="'+ei+'">'+t('add_set')+'</button><button class="btn sm" data-act="delset" data-e="'+ei+'">'+t('rem_set')+'</button><button class="btn sm ghost" data-act="exup" data-e="'+ei+'" aria-label="'+t('up')+'">↑</button><button class="btn sm ghost" data-act="exdn" data-e="'+ei+'" aria-label="'+t('down')+'">↓</button><button class="btn sm ghost" data-act="exinfo" data-id="'+esc(e.ex)+'">'+t('device')+'</button><button class="btn sm ghost dang" data-act="exdel" data-e="'+ei+'">'+t('remove')+'</button></div></article>'}).join('');
+ h+='<section class="card"><label>'+t('add_ex')+'<select id="addEx"><option value="">'+t('choose_ex')+'</option>'+exOptions()+'</select></label><label style="margin-top:12px">'+t('note')+'<textarea id="wnote" placeholder="'+esc(t('note_ph'))+'">'+esc(a.note)+'</textarea></label></section>';
+ return h;
+}
+
+/* ---------- Pläne ---------- */
+function vPlans(){
+ if(ui.editPlan)return vPlanEdit();
+ const w=S.settings.warm,wl=w.on?'<li class="mut">'+esc(t('warm_line',w.min,exName(w.ex)))+'</li>':'';
+ let h='<div class="row sp" style="margin-bottom:12px"><h2>'+t('plans_title')+'</h2><div class="row"><button class="btn" data-act="gen">'+t('from_goal')+'</button><button class="btn pri" data-act="newplan">'+t('new_plan')+'</button></div></div>';
+ h+=S.plans.length?S.plans.map(p=>'<section class="card"><div class="row sp"><h3>'+esc(p.name)+'</h3><div class="row"><button class="btn sm" data-act="editplan" data-id="'+p.id+'">'+t('edit')+'</button><button class="btn sm pri" data-act="start" data-id="'+p.id+'">'+t('start')+'</button></div></div><p class="sm" style="margin:6px 0 0"><b>'+estLine(planEst(p))+'</b> <span class="mut">· '+estBreak(planEst(p))+'</span></p><ol class="pl">'+wl+p.items.map(i=>'<li>'+esc(exName(i.ex))+' <span class="mut sm">'+i.sets+'× '+esc(i.reps)+(i.rest?' · '+esc(t('pause_x',mmss(i.rest))):'')+'</span></li>').join('')+'</ol></section>').join('')
+  :'<div class="card empty">'+t('no_plans')+'</div>';
+ h+='<section class="card"><h3>'+t('templates')+'</h3><p class="mut sm" style="margin:4px 0 6px">'+esc(t('templates_txt'))+'</p>'+Object.entries(TPLS).map(([k,v])=>{const ts=buildTpl(k).map(p=>planEst(p).total),lo=fmtTotal(Math.min(...ts)),hi=fmtTotal(Math.max(...ts));return '<div class="tpl"><div><b>'+t('tpl_'+k)+'</b> <span class="mut sm">· '+esc(t('days_x',v.days))+' · '+esc(t('dur_est',lo===hi?lo:lo+'–'+hi))+'</span><div class="mut sm">'+esc(t('tpl_'+k+'_d'))+'</div></div><button class="btn sm'+(k===autoTpl()?' pri':'')+'" data-act="usetpl" data-k="'+k+'">'+t('use_tpl')+'</button></div>'}).join('')+'<p class="mut sm" style="margin:8px 0 0">'+esc(t('buf_hint'))+'</p></section>';
+ return h;
+}
+const pdurHtml=p=>{const e=planEst(p);return '<b>'+estLine(e)+'</b> <span class="mut">· '+estBreak(e)+'</span>'};
+function vPlanEdit(){
+ const p=ui.editPlan;
+ return '<div class="row sp" style="margin-bottom:12px"><h2>'+t('edit_plan')+'</h2><button class="btn ghost" data-act="planback">'+t('back')+'</button></div><section class="card"><label>'+t('name')+'<input data-pf="name" value="'+esc(p.name)+'"></label><p class="sm" id="pdur" style="margin:10px 0 0">'+pdurHtml(p)+'</p></section>'
+ +p.items.map((i,ii)=>'<section class="card"><div class="row sp"><div class="row" style="flex-wrap:nowrap">'+thumb(i.ex)+'<b>'+(ii+1)+'. '+esc(exName(i.ex))+'</b></div><div class="row"><button class="btn sm icon ghost" data-act="pup" data-i="'+ii+'" aria-label="'+t('up')+'">↑</button><button class="btn sm icon ghost" data-act="pdn" data-i="'+ii+'" aria-label="'+t('down')+'">↓</button><button class="btn sm ghost dang" data-act="pdel" data-i="'+ii+'">'+t('remove')+'</button></div></div><div class="grid3" style="margin-top:8px"><label>'+t('sets')+'<input inputmode="numeric" data-pi="'+ii+',sets" value="'+i.sets+'"></label><label>'+t('reps_range')+'<input data-pi="'+ii+',reps" value="'+esc(i.reps)+'"></label><label>'+t('rest_sec')+'<input inputmode="numeric" data-pi="'+ii+',rest" value="'+i.rest+'"></label></div></section>').join('')
+ +'<section class="card"><label>'+t('add_ex')+'<select id="planAdd"><option value="">'+t('choose_ex')+'</option>'+exOptions()+'</select></label></section><div class="row sp"><button class="btn dang" data-act="plandel">'+t('del_plan')+'</button><button class="btn pri" data-act="plansave">'+t('save')+'</button></div>';
+}
+
+/* ---------- Übungen ---------- */
+function vExercises(){
+ if(ui.editEx)return vExEdit();
+ const q=ui.q.toLowerCase(),hidden=S.exercises.filter(e=>!allowed(e.id)).length,list=S.exercises.filter(e=>(ui.showAll||allowed(e.id))&&(!ui.grp||e.group===ui.grp)&&(!q||exName(e.id).toLowerCase().includes(q)||e.name.toLowerCase().includes(q)||te(e.equip).toLowerCase().includes(q))).sort((a,b)=>exName(a.id).localeCompare(exName(b.id),LOC[lang]));
+ return '<div class="row sp" style="margin-bottom:12px"><h2>'+t('ex_title')+'</h2><button class="btn pri" data-act="newex">'+t('new_ex')+'</button></div><input id="exq" type="search" placeholder="'+esc(t('search'))+'" value="'+esc(ui.q)+'" style="margin-bottom:10px"><div class="chips" style="margin-bottom:12px"><button class="chip'+(!ui.grp?' on':'')+'" data-act="grp" data-g="">'+t('all')+'</button>'+GROUPS.map(g=>'<button class="chip'+(ui.grp===g?' on':'')+'" data-act="grp" data-g="'+g+'">'+esc(tg(g))+'</button>').join('')+'</div>'
+ +(hidden?'<p class="mut sm" style="margin:0 0 6px">'+esc(ui.showAll?t('all_visible'):t('hidden_n',hidden))+'</p><div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="showall">'+(ui.showAll?t('hide_again'):t('show_anyway'))+'</button><button class="btn sm ghost" data-act="go" data-v="profil">'+t('set_equipment')+'</button></div>':'')
+ +(list.length?'<section class="card"><ul class="list">'+list.map(e=>{const l=lastFor(e.id);return '<li'+(allowed(e.id)?'':' style="opacity:.55"')+'>'+thumb(e.id)+'<div style="flex:1"><b>'+esc(exName(e.id))+'</b><div class="mut sm">'+esc(tg(e.group))+' · '+esc(te(e.equip))+(e.setup?' · '+esc(e.setup):'')+(l?' · '+t('last_on',sdate(l.s.date)):'')+'</div></div><button class="btn sm" data-act="editex" data-id="'+esc(e.id)+'">'+t('open')+'</button></li>'}).join('')+'</ul></section>':'<div class="card empty">'+t('none_found')+'</div>');
+}
+function vExEdit(){
+ const e=ui.editEx,ph=S.photos[e.id],hist=S.sessions.filter(s=>s.ex.some(x=>x.ex===e.id));
+ let best=0,bestSet=null;for(const s of hist)for(const x of s.ex.filter(x=>x.ex===e.id))for(const st of x.sets){const v=e1rm(st.w,st.r);if(v>best){best=v;bestSet=st}}
+ const shown=lang!=='de'&&PRENAME[e.id]===e.name&&EXN[e.id]?EXN[e.id][LI[lang]-1]:e.name;
+ return '<div class="row sp" style="margin-bottom:12px"><h2>'+(e.isNew?t('new_ex_title'):esc(shown))+'</h2><button class="btn ghost" data-act="exback">'+t('back')+'</button></div>'
+ +'<section class="card">'+bigPic(e)+'<div class="row" style="margin-top:10px"><button class="btn" data-act="photo">'+(ph?t('photo_replace'):t('photo_take'))+'</button>'+(ph?'<button class="btn ghost dang" data-act="nophoto">'+t('photo_remove')+'</button>':'')+'</div><p class="mut sm" style="margin:8px 0 0">'+t('photo_hint')+'</p></section>'
+ +'<section class="card"><div class="grid2"><label>'+t('name')+'<input id="f_name" value="'+esc(shown)+'"></label><label>'+t('f_group')+'<select id="f_group">'+GROUPS.map(g=>'<option value="'+g+'"'+(g===e.group?' selected':'')+'>'+esc(tg(g))+'</option>').join('')+'</select></label><label>'+t('f_equip')+'<select id="f_equip">'+EQUIP.map(g=>'<option value="'+g+'"'+(g===e.equip?' selected':'')+'>'+esc(te(g))+'</option>').join('')+'</select></label><label>'+t('f_kind')+'<select id="f_kind">'+Object.keys(KUNIT).map(k=>'<option value="'+k+'"'+(k===e.kind?' selected':'')+'>'+esc(tk(k))+'</option>').join('')+'</select></label></div>'
+ +'<label style="margin-top:12px">'+t('f_ill')+'<select id="f_ill"><option value="">'+esc(t('auto',tl(PREILL[e.id]||EQILL[e.equip]||'mat')))+'</option>'+Object.keys(ILL).map(k=>'<option value="'+k+'"'+(e.ill===k?' selected':'')+'>'+esc(tl(k))+'</option>').join('')+'</select></label>'
+ +'<label style="margin-top:12px">'+t('f_setup')+'<input id="f_setup" value="'+esc(e.setup)+'" placeholder="'+esc(t('f_setup_ph'))+'"></label><label style="margin-top:12px">'+t('f_notes')+'<textarea id="f_notes" placeholder="'+esc(t('f_notes_ph'))+'">'+esc(e.notes)+'</textarea></label></section>'
+ +(hist.length?'<section class="card"><h3>'+t('so_far')+'</h3><p class="mut" style="margin:6px 0 0">'+t('so_far_txt',hist.length)+(best?' · '+t('best_set',nf(bestSet.w),bestSet.r,nf(best)):'')+'</p></section>':'')
+ +'<div class="row sp">'+(e.isNew?'<span></span>':'<button class="btn dang" data-act="exdelete">'+t('del_ex')+'</button>')+'<button class="btn pri" data-act="exsave">'+t('save')+'</button></div>';
+}
+
+/* ---------- Verlauf ---------- */
+function vHistory(){
+ const l=byDate();if(!l.length)return '<h2 style="margin-bottom:12px">'+t('nav_hist')+'</h2><div class="card empty">'+t('no_hist')+'</div>';
+ let h='<h2 style="margin-bottom:12px">'+t('nav_hist')+'</h2>',m='';
+ for(const s of l){const mm=pdate(s.date).toLocaleDateString(LOC[lang],{month:'long',year:'numeric'});if(mm!==m){h+='<h3 class="mut" style="margin:18px 0 8px">'+mm+'</h3>';m=mm}
+  h+='<section class="card"><div class="row sp"><div><b>'+esc(s.name)+'</b><div class="mut sm">'+fdate(s.date)+' · '+dur(s.end-s.start)+' · '+t('n_sets',s.ex.reduce((n,e)=>n+e.sets.length,0))+' · '+nf(vol(s),0)+' kg</div></div><button class="btn sm" data-act="repeat" data-id="'+s.id+'">'+t('repeat')+'</button></div><details'+(ui.open[s.id]?' open':'')+' data-det="'+s.id+'"><summary class="sm mut">'+t('details')+'</summary>'
+  +(s.warm?'<div class="mut sm">'+esc(t('warm_line',s.warm.min,exName(s.warm.ex)))+'</div>':'')
+  +s.ex.map(e=>{const u=KU(e.ex);return '<div style="margin:6px 0"><b>'+esc(exName(e.ex))+'</b> <span class="mut sm">'+e.sets.map(x=>(x.w!=null?nf(x.w)+' '+u.a+' × ':'')+(x.r??'–')+' '+u.b).join(' · ')+'</span></div>'}).join('')
+  +(s.note?'<p class="sm" style="white-space:pre-wrap">'+esc(s.note)+'</p>':'')+'<button class="btn sm ghost dang" data-act="sdel" data-id="'+s.id+'">'+t('del_session')+'</button></details></section>'}
+ return h;
+}
+
+/* ---------- Statistik ---------- */
+const charts={};
+function vStats(){
+ const now=new Date(),ws=weekStart(now),ms=new Date(now.getFullYear(),now.getMonth(),1);
+ const wk7=S.sessions.filter(s=>pdate(s.date)>=new Date(now-7*864e5));
+ const inWk=w=>{const e=new Date(w);e.setDate(e.getDate()+7);return S.sessions.some(s=>{const d=pdate(s.date);return d>=w&&d<e})};
+ let streak=0;const w=new Date(ws);if(!inWk(w))w.setDate(w.getDate()-7);while(streak<520&&inWk(w)){streak++;w.setDate(w.getDate()-7)}
+ let h='<h2 style="margin-bottom:12px">'+t('nav_stats')+'</h2><div class="kpi"><div><b>'+S.sessions.length+'</b><span>'+t('k_total')+'</span></div><div><b>'+S.sessions.filter(s=>pdate(s.date)>=ms).length+'</b><span>'+t('k_month')+'</span></div><div><b>'+nf(wk7.reduce((a,s)=>a+vol(s),0)/1000,1)+' t</b><span>'+t('k_vol7')+'</span></div><div><b>'+streak+'</b><span>'+t('k_streak')+'</span></div></div>';
+ const used=[...new Set(S.sessions.flatMap(s=>s.ex.map(e=>e.ex)))].filter(id=>KU(id).a!=='km');
+ if(!ui.statEx||!used.includes(ui.statEx))ui.statEx=used[0]||null;
+ if(ui.statEx){const pts=[];for(const s of [...S.sessions].sort((a,b)=>a.date<b.date?-1:1)){let b=0;for(const e of s.ex.filter(e=>e.ex===ui.statEx))for(const x of e.sets)b=Math.max(b,e1rm(x.w||0,x.r||0)||(x.w||0));if(b)pts.push({x:s.date,y:b})}
+  charts.ex={pts,unit:'kg'};
+  h+='<section class="card"><div class="row sp"><h3>'+t('strength')+'</h3><select id="statEx" style="width:auto;max-width:60%">'+used.map(id=>'<option value="'+esc(id)+'"'+(id===ui.statEx?' selected':'')+'>'+esc(exName(id))+'</option>').join('')+'</select></div><p class="mut sm" style="margin:4px 0">'+t('e1rm_txt')+'</p><div class="fig" data-c="ex"><svg></svg></div></section>';
+ }else h+='<div class="card empty">'+t('stats_empty')+'</div>';
+ const weeks=[];for(let i=11;i>=0;i--){const a=new Date(ws);a.setDate(a.getDate()-7*i);const e=new Date(a);e.setDate(e.getDate()+7);weeks.push({w:a,v:S.sessions.filter(s=>{const d=pdate(s.date);return d>=a&&d<e}).reduce((x,s)=>x+vol(s),0)})}
+ const mx=Math.max(1,...weeks.map(w=>w.v));
+ if(S.sessions.length)h+='<section class="card"><h3>'+t('vol_week')+'</h3><p class="mut sm" style="margin:4px 0 8px">'+t('vol_week_txt')+'</p>'+weeks.map(w=>'<div class="hb"><span class="mut">'+t('from_d',sdate(dstr(w.w)))+'</span><i style="width:'+(100*w.v/mx)+'%"></i><span>'+nf(w.v/1000,1)+' t</span></div>').join('')+'</section>';
+ const since=new Date(now-30*864e5),gc={};for(const s of S.sessions.filter(s=>pdate(s.date)>=since))for(const e of s.ex){const g=exById(e.ex)?.group||'Ganzkörper';gc[g]=(gc[g]||0)+e.sets.length}
+ const gm=Math.max(1,...Object.values(gc));
+ if(Object.keys(gc).length)h+='<section class="card"><h3>'+t('sets_group')+'</h3><p class="mut sm" style="margin:4px 0 8px">'+t('sets_group_txt')+'</p>'+Object.entries(gc).sort((a,b)=>b[1]-a[1]).map(([g,n])=>'<div class="hb"><span>'+esc(tg(g))+'</span><i style="width:'+(100*n/gm)+'%;background:var(--red)"></i><span>'+n+'</span></div>').join('')+'</section>';
+ const wl=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);charts.bw={pts:wl.map(w=>({x:w.d,y:w.kg})),unit:'kg'};
+ if(wl.length>1)h+='<section class="card"><h3>'+t('bodyweight')+'</h3><div class="fig" data-c="bw"><svg></svg></div></section>';
+ const prs=used.map(id=>{let b=null;for(const s of S.sessions)for(const e of s.ex.filter(e=>e.ex===id))for(const x of e.sets)if(x.w&&(!b||x.w>b.w||(x.w===b.w&&x.r>b.r)))b={...x,d:s.date};return b&&{id,b}}).filter(Boolean);
+ if(prs.length)h+='<section class="card"><h3>'+t('prs')+'</h3><table style="margin-top:8px"><thead><tr><th style="text-align:start">'+t('th_ex')+'</th><th style="text-align:end">'+t('th_weight')+'</th><th style="text-align:end">'+t('th_reps')+'</th><th style="text-align:end">'+t('th_date')+'</th></tr></thead><tbody>'+prs.map(p=>'<tr><td>'+esc(exName(p.id))+'</td><td style="text-align:end;white-space:nowrap">'+nf(p.b.w)+' kg</td><td style="text-align:end">'+p.b.r+'</td><td style="text-align:end">'+sdate(p.b.d)+'</td></tr>').join('')+'</tbody></table></section>';
+ h+='<section class="card"><h3>'+t('calc')+'</h3><div class="grid2" style="margin-top:8px"><div><b>'+t('calc_1rm')+'</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="c_w" inputmode="decimal" placeholder="kg"><input id="c_r" inputmode="numeric" placeholder="'+t('u_reps')+'"></div><p id="c_out" class="sm" style="margin:6px 0 0"></p></div><div><b>'+t('calc_pl')+'</b><div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="p_t" inputmode="decimal" placeholder="'+esc(t('target_kg'))+'"></div><p id="p_out" class="sm" style="margin:6px 0 0"></p></div></div></section>';
+ return h;
+}
+function drawCharts(){for(const el of document.querySelectorAll('.fig[data-c]')){const s=el.querySelector('svg'),c=charts[el.dataset.c];if(!c)continue;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight,p=c.pts;if(!W||!p.length){s.innerHTML='';return}
+  const l=40,r=12,tp=12,b=26,ys=p.map(q=>q.y),y0=Math.floor(Math.min(...ys)*.95),y1=Math.ceil(Math.max(...ys)*1.03)||1;
+  const X=i=>l+(p.length===1?(W-l-r)/2:i*(W-l-r)/(p.length-1)),Y=v=>tp+(H-tp-b)*(1-(v-y0)/((y1-y0)||1));
+  let g='';for(let k=0;k<=3;k++){const v=y0+(y1-y0)*k/3;g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(l-6)+'" y="'+(Y(v)+4)+'" font-size="12" text-anchor="end" fill="var(--mut)">'+nf(v,0)+'</text>'}
+  const step=Math.max(1,Math.ceil(p.length/(W<520?3:6)));p.forEach((q,i)=>{if((i%step===0&&p.length-1-i>=step*.6)||i===p.length-1)g+='<text x="'+X(i)+'" y="'+(H-6)+'" font-size="12" text-anchor="middle" fill="var(--mut)">'+sdate(q.x)+'</text>'});
+  const d=p.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q.y).toFixed(1)).join('');
+  s.innerHTML=g+'<path d="'+d+'" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>'+p.map((q,i)=>'<circle cx="'+X(i)+'" cy="'+Y(q.y)+'" r="'+(i===p.length-1?5:3)+'" fill="var(--red)"><title>'+sdate(q.x)+': '+nf(q.y)+' '+c.unit+'</title></circle>').join('')+'<text x="'+Math.min(W-r,X(p.length-1))+'" y="'+(Y(p[p.length-1].y)-10)+'" font-size="13" font-weight="700" text-anchor="end" fill="var(--ink)">'+nf(p[p.length-1].y)+' '+c.unit+'</text>'};
+ if(el._ro)el._ro.disconnect();const ro=new ResizeObserver(draw);ro.observe(s);el._ro=ro}}
+
+/* ---------- Profil ---------- */
+function vProfile(){
+ const p=S.profile,a=age(),w=curW(),g=goal(),hgt=num(p.height),st=S.settings;
+ const bmi=w&&hgt?w/((hgt/100)**2):null;
+ let bmr=null;if(w&&hgt&&a!=null)bmr=10*w+6.25*hgt-5*a+(p.sex==='m'?5:p.sex==='w'?-161:-78);
+ const fac=+p.days<=2?1.375:+p.days<=4?1.55:1.725,kcal=bmr?Math.round((bmr*fac+g.kcal)/50)*50:null;
+ const sel=(k,o)=>'<select data-pr="'+k+'">'+opts(o,p[k])+'</select>';
+ return '<h2 style="margin-bottom:12px">'+t('prof_title')+'</h2><section class="card"><div class="grid2"><label>'+t('name')+'<input data-pr="name" value="'+esc(p.name)+'" autocomplete="given-name"></label><label>'+t('birthday')+'<input type="date" data-pr="birth" value="'+esc(p.birth)+'"></label><label>'+t('sex')+sel('sex',{m:t('sex_m'),w:t('sex_w'),d:t('sex_d')})+'</label><label>'+t('height')+'<input inputmode="numeric" data-pr="height" value="'+esc(p.height)+'"></label><label>'+t('goal')+sel('goal',goalOpts())+'</label><label>'+t('level')+sel('level',levelOpts())+'</label><label>'+t('days_week')+sel('days',{2:'2',3:'3',4:'4',5:'5',6:'6'})+'</label><label>'+t('language')+'<select id="langSel2">'+opts({de:'Deutsch',en:'English',tr:'Türkçe',es:'Español',ar:'العربية'},lang)+'</select></label></div></section>'
+ +'<div class="kpi"><div><b>'+(a??'–')+'</b><span>'+t('k_age')+'</span></div><div><b>'+nf(w)+'</b><span>'+t('k_kg')+'</span></div><div><b>'+nf(bmi)+'</b><span>'+t('k_bmi')+'</span></div><div><b>'+(w?Math.round(w*g.prot):'–')+' g</b><span>'+t('k_prot')+'</span></div></div>'
+ +'<section class="card"><h3>'+esc(t('rec_for',gName(p.goal)))+'</h3><p style="margin:6px 0">'+esc(gTip(p.goal))+'</p><p class="sm mut" style="margin:0">'+esc(t('rec_line',g.sets,g.reps,mmss(g.rest)))+' · '+esc(kcal?t('kcal_line',kcal.toLocaleString(LOC[lang]),(g.kcal>0?'+':'')+g.kcal):t('kcal_missing'))+'. '+t('disclaimer')+'</p></section>'
+ +'<section class="card"><h3>'+t('bodyweight')+'</h3><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="date" id="w_d" value="'+today()+'"><input id="w_kg" inputmode="decimal" placeholder="kg"><button class="btn pri" data-act="addw">'+t('add_entry')+'</button></div>'
+ +(S.weights.length?'<ul class="list" style="margin-top:8px">'+[...S.weights].sort((a,b)=>a.d<b.d?1:-1).slice(0,8).map(x=>'<li><span style="flex:1">'+fdate(x.d)+'</span><b>'+nf(x.kg)+' kg</b><button class="btn sm ghost dang" data-act="delw" data-d="'+esc(x.d)+'" aria-label="'+t('delete')+'">×</button></li>').join('')+'</ul>':'')+'</section>'
+ +'<section class="card"><h3>'+t('warm_title')+'</h3><p class="mut sm" style="margin:4px 0 6px">'+esc(t('warm_why'))+'</p><label class="chk"><input type="checkbox" data-wm="on"'+(st.warm.on?' checked':'')+'>'+t('warm_on')+'</label><div class="grid2"><label>'+t('warm_dev')+'<select data-wm="ex">'+opts(cardioOpts(),st.warm.ex)+'</select></label><label>'+t('warm_min')+'<select data-wm="min">'+opts({5:'5',8:'8',10:'10',12:'12',15:'15',20:'20'},st.warm.min)+'</select></label></div></section>'
+ +'<section class="card"><h3>'+t('settings')+'</h3><label class="chk"><input type="checkbox" data-sb="guided"'+(st.guided?' checked':'')+'>'+t('st_guide')+'</label><label class="chk"><input type="checkbox" data-sb="sound"'+(st.sound?' checked':'')+'>'+t('st_sound')+'</label><div class="grid2" style="margin-top:8px"><label>'+t('st_rest')+'<input inputmode="numeric" data-st="rest" value="'+st.rest+'"></label><label>'+t('st_restex')+'<input inputmode="numeric" data-st="restEx" value="'+st.restEx+'"></label><label>'+t('st_step')+'<input inputmode="decimal" data-st="step" value="'+st.step+'"></label><label>'+t('st_bar')+'<input inputmode="decimal" data-st="bar" value="'+st.bar+'"></label><label>'+t('st_buffer')+'<select data-sn="buffer">'+opts({0:'0',5:'5',10:'10',15:'15',20:'20',25:'25'},st.buffer)+'</select></label></div><p class="mut sm" style="margin:8px 0 0">'+esc(t('buf_hint'))+'</p><label style="margin-top:12px">'+t('st_plates')+'<input data-st="plates" value="'+esc(st.plates)+'"></label></section>'
+ +'<section class="card"><h3>'+t('eq_title')+'</h3><p class="mut sm" style="margin:4px 0 0">'+esc(t('eq_txt'))+'</p><div class="eq">'+EQUIP.map(q=>'<button class="chip" data-act="eqtog" data-q="'+q+'" aria-pressed="'+st.allow.includes(q)+'">'+esc(te(q))+'</button>').join('')+'</div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="eqpreset" data-m="nofree">'+t('eq_p_nofree')+'</button><button class="btn sm ghost" data-act="eqpreset" data-m="all">'+t('eq_p_all')+'</button><button class="btn sm pri" data-act="adapt">'+t('adapt')+'</button></div></section>';
+}
+
+/* ---------- Daten ---------- */
+function vData(){
+ const size=new Blob([JSON.stringify(S)]).size;
+ return '<h2 style="margin-bottom:12px">'+t('data_title')+'</h2><section class="card"><p style="margin-top:0">'+t(cloud.col?'data_cloud':'data_local')+' '+t('data_why')+'</p><p class="mut sm" id="sync2">'+esc($('#sync').textContent)+'</p><div class="kpi" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>'+S.sessions.length+'</b><span>'+t('k_trainings')+'</span></div><div><b>'+Object.keys(S.photos).length+'</b><span>'+t('k_photos')+'</span></div><div><b>'+nf(size/1024/1024,1)+' MB</b><span>'+t('k_size')+'</span></div></div>'
+ +'<div class="row"><button class="btn pri" data-act="backup">'+t('backup_dl')+'</button><button class="btn" data-act="copybk">'+t('backup_copy')+'</button><button class="btn" data-act="csv">'+t('csv')+'</button></div></section>'
+ +'<section class="card"><h3>'+t('load_backup')+'</h3><p class="mut sm">'+t('load_txt')+'</p><div class="row"><button class="btn" data-act="import">'+t('choose_file')+'</button></div><label style="margin-top:12px">'+t('paste')+'<textarea id="pasteIn" placeholder="{&quot;v&quot;:1, …}"></textarea></label><button class="btn" style="margin-top:8px" data-act="pasteload">'+t('load_text')+'</button></section>'
+ +'<section class="card"><h3>'+t('reset')+'</h3><p class="mut sm">'+t('reset_txt')+'</p><button class="btn dang" data-act="reset">'+t('reset_all')+'</button></section>';
+}
+
+/* ---------- Rendern & Navigation ---------- */
+const VIEWS={training:vTraining,plaene:vPlans,uebungen:vExercises,verlauf:vHistory,statistik:vStats,profil:vProfile,daten:vData};
+function render(){const m=$('#main');m.innerHTML=(VIEWS[ui.view]||vTraining)();for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.t===ui.view);if(ui.view==='statistik'){drawCharts();calc()}}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else{ui.view=v;render()}window.scrollTo(0,0)}
+function route(){const v=location.hash.slice(1);ui.view=VIEWS[v]?v:'training';render()}
+window.addEventListener('hashchange',route);
+function calc(){const w=num($('#c_w')?.value),r=num($('#c_r')?.value),o=$('#c_out');if(o)o.textContent=w&&r?'≈ '+nf(e1rm(w,r)||w)+' kg · 80 %: '+nf((e1rm(w,r)||w)*.8)+' kg':t('c_enter');
+ const tt=num($('#p_t')?.value),po=$('#p_out');if(!po)return;if(!tt){po.textContent=t('pl_bar',nf(S.settings.bar));return}
+ let rest=(tt-(+S.settings.bar||20))/2;if(rest<0){po.textContent=t('pl_light');return}
+ const pl=String(S.settings.plates).split(/[;, ]+/).map(num).filter(Boolean).sort((a,b)=>b-a),use=[];for(const p of pl)while(rest>=p-1e-9){use.push(p);rest-=p}
+ po.textContent=t('pl_side',use.length?use.map(x=>nf(x,2)).join(' + '):t('pl_none'))+(rest>0.01?t('pl_miss',nf(rest*2,2)):'')}
+function setEq(m){S.settings.allow=m==='nofree'?EQUIP.filter(q=>!FREE.includes(q)):EQUIP.slice()}
+
+/* ---------- Aktionen ---------- */
+const A={
+ go:el=>go(el.dataset.v),
+ dlgyes:()=>closeDlg(true),dlgno:()=>closeDlg(false),
+ start:el=>{if(S.active){toast(t('already_running'));go('training');return}startWorkout(el.dataset.id||null)},
+ repeat:el=>{if(S.active){toast(t('already_running'));return}startWorkout(null,el.dataset.id)},
+ finish:()=>{const n=$('#wnote');if(n&&S.active)S.active.note=n.value;finishWorkout()},
+ cancel:async()=>{if(await ask(t('cancel_q'),t('discard'))){S.active=null;save();render()}},
+ mode:el=>{S.active.mode=el.dataset.m;save();render();window.scrollTo(0,0)},
+ done:el=>{const ei=+el.dataset.e,si=+el.dataset.s,x=S.active.ex[ei].sets[si];if(x.done){x.done=false}else completeSet(ei,si);save();render()},
+ gdone:()=>{const c=cursor(S.active);if(!c||c.warm)return;const x=S.active.ex[c.ei].sets[c.si];const w=num($('#gw').value),r=num($('#gr').value);if(w!=null)x.w=w;if(r!=null)x.r=r;completeSet(c.ei,c.si);save();render();window.scrollTo(0,0)},
+ gstep:el=>{const id=el.dataset.f==='w'?'#gw':'#gr',inp=$(id),cur=num(inp.value)??num(inp.placeholder)??0;let v=Math.max(0,Math.round((cur+(+el.dataset.d))*100)/100);inp.value=v;inp.dispatchEvent(new Event('change',{bubbles:true}))},
+ gskip:()=>{const a=S.active,c=cursor(a);if(!c||c.warm)return;for(const x of a.ex[c.ei].sets)if(!x.done)x.skip=true;a.rest=null;save();render()},
+ radd:el=>{const r=S.active&&S.active.rest;if(r){r.end+=(+el.dataset.d)*1000;r.total=Math.max(r.total,(r.end-Date.now())/1000);save()}},
+ rskip:()=>{if(S.active){S.active.rest=null;save();render()}},
+ wtoggle:()=>{const w=S.active.warm;if(w.end){w.left=Math.max(0,(w.end-Date.now())/1000);w.end=null}else{w.end=Date.now()+w.left*1000;wake()}save();render()},
+ wmin:el=>{const w=S.active.warm,d=+el.dataset.d;w.min=Math.max(1,w.min+d);if(w.end)w.end+=d*60000;else w.left=Math.max(0,w.left+d*60);save();render()},
+ wdone:()=>{const w=S.active.warm;w.done=true;w.end=null;save();render();window.scrollTo(0,0)},
+ addset:el=>{const e=S.active.ex[+el.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?.w??null,r:null,done:false});save();render()},
+ delset:el=>{const e=S.active.ex[+el.dataset.e];if(e.sets.length>1)e.sets.pop();save();render()},
+ exup:el=>{const i=+el.dataset.e,l=S.active.ex;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];save();render()}},
+ exdn:el=>{const i=+el.dataset.e,l=S.active.ex;if(i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];save();render()}},
+ exdel:async el=>{if(await ask(t('remove_ex_q'),t('remove'))){S.active.ex.splice(+el.dataset.e,1);save();render()}},
+ exinfo:el=>{const e=exById(el.dataset.id);if(!e)return;openDlg(bigPic(e)+'<h3 style="margin-top:12px">'+esc(exName(e.id))+'</h3><p class="mut">'+esc(tg(e.group))+' · '+esc(te(e.equip))+'</p>'+(e.setup?'<p><b>'+t('setting')+':</b> '+esc(e.setup)+'</p>':'')+(e.notes?'<p style="white-space:pre-wrap">'+esc(e.notes)+'</p>':'')+'<div class="row" style="justify-content:flex-end"><button class="btn" data-act="dlgno">'+t('close')+'</button></div>')},
+ gen:async()=>{if(S.plans.length&&!await ask(t('add_plans_q'),t('create')))return;S.plans.push(...buildTpl(autoTpl()));save();toast(t('plans_made'));go('plaene')},
+ usetpl:el=>{const n=buildTpl(el.dataset.k);S.plans.push(...n);save();toast(t('tpl_added',n.length));render();window.scrollTo(0,0)},
+ newplan:()=>{ui.editPlan={id:mkid(),name:t('my_plan'),items:[]};render()},
+ editplan:el=>{ui.editPlan=JSON.parse(JSON.stringify(S.plans.find(x=>x.id===el.dataset.id)));render()},
+ planback:()=>{ui.editPlan=null;render()},
+ pup:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];render()}},
+ pdn:el=>{const i=+el.dataset.i,l=ui.editPlan.items;if(i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];render()}},
+ pdel:el=>{ui.editPlan.items.splice(+el.dataset.i,1);render()},
+ plansave:()=>{const p=ui.editPlan,i=S.plans.findIndex(x=>x.id===p.id);if(i<0)S.plans.push(p);else S.plans[i]=p;ui.editPlan=null;save();toast(t('plan_saved'));render()},
+ plandel:async()=>{if(await ask(t('del_plan_q'),t('delete'))){S.plans=S.plans.filter(x=>x.id!==ui.editPlan.id);ui.editPlan=null;save();render()}},
+ grp:el=>{ui.grp=el.dataset.g;render()},
+ showall:()=>{ui.showAll=!ui.showAll;render()},
+ newex:()=>{ui.editEx={id:'u'+mkid(),name:'',group:ui.grp||'Brust',equip:'Maschine',kind:'w',setup:'',notes:'',isNew:true};render()},
+ editex:el=>{ui.editEx={...exById(el.dataset.id)};render()},
+ exback:()=>{ui.editEx=null;render()},
+ exsave:()=>{const e=ui.editEx,v=id=>$('#'+id).value,nm=v('f_name').trim();if(!nm){toast(t('need_name'));return}
+  const shown=lang!=='de'&&PRENAME[e.id]===e.name&&EXN[e.id]?EXN[e.id][LI[lang]-1]:e.name;if(nm!==shown)e.name=nm;
+  Object.assign(e,{group:v('f_group'),equip:v('f_equip'),kind:v('f_kind'),setup:v('f_setup').trim(),notes:v('f_notes'),ill:v('f_ill')||undefined});
+  const isNew=e.isNew;delete e.isNew;const i=S.exercises.findIndex(x=>x.id===e.id);if(i<0)S.exercises.push(e);else S.exercises[i]=e;ui.editEx=null;save();toast(isNew?t('ex_created'):t('saved'));render()},
+ exdelete:async()=>{const id=ui.editEx.id;if(await ask(t('del_ex_q'),t('delete'))){S.exercises=S.exercises.filter(x=>x.id!==id);delete S.photos[id];for(const p of S.plans)p.items=p.items.filter(i=>i.ex!==id);ui.editEx=null;save();render()}},
+ photo:()=>$('#photoIn').click(),
+ nophoto:()=>{delete S.photos[ui.editEx.id];save();render()},
+ sdel:async el=>{if(await ask(t('del_session_q'),t('delete'))){S.sessions=S.sessions.filter(s=>s.id!==el.dataset.id);save();render()}},
+ addw:()=>{const kg=num($('#w_kg').value),d=$('#w_d').value||today();if(!kg){toast(t('enter_weight'));return}S.weights=S.weights.filter(x=>x.d!==d);S.weights.push({d,kg});save();render()},
+ delw:el=>{S.weights=S.weights.filter(x=>x.d!==el.dataset.d);save();render()},
+ eqtog:el=>{const q=el.dataset.q,a=S.settings.allow;S.settings.allow=a.includes(q)?a.filter(x=>x!==q):[...a,q];save();render()},
+ eqpreset:el=>{setEq(el.dataset.m);save();render();if(S.plans.length)A.adapt()},
+ adapt:async()=>{const bad=S.plans.reduce((n,p)=>n+p.items.filter(i=>!allowed(i.ex)).length,0);if(!bad){toast(t('adapt_ok'));return}
+  if(!await ask(t('adapt_q',bad),t('replace')))return;
+  let rep=0,drop=0;for(const p of S.plans){const used=new Set(p.items.filter(i=>allowed(i.ex)).map(i=>i.ex)),out=[];for(const i of p.items){if(allowed(i.ex)){out.push(i);continue}const y=swapEx(i.ex,used);if(y){used.add(y);out.push({...i,ex:y});rep++}else drop++}p.items=out}
+  save();toast(t('adapt_done',rep)+(drop?t('adapt_drop',drop):''));render()},
+ backup:async()=>{const txt=JSON.stringify(S),fn='gymtracker-backup-'+today()+'.json';const d=await getDl();
+  if(d){try{await d.save({filename:fn,data:txt});toast(t('backup_saved'));return}catch(e){}}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}
+  openDlg('<h3>Backup</h3><p class="mut sm">'+t('backup_fallback')+'</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="dlgno">'+t('close')+'</button><button class="btn pri" data-act="copybk">'+t('copy')+'</button></div>')},
+ copybk:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast(t('copied'))}catch(e){toast(t('copy_denied'))}},
+ csv:async()=>{const rows=[[t('th_date'),t('th_training'),t('th_ex'),t('th_set'),t('th_weight'),t('th_reps')]];for(const s of [...S.sessions].sort((a,b)=>a.date<b.date?-1:1))for(const e of s.ex)e.sets.forEach((x,i)=>rows.push([s.date,s.name,exName(e.ex),i+1,x.w??'',x.r??'']));
+  const txt=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),d=await getDl();
+  if(d){try{await d.save({filename:'gymtracker-saetze-'+today()+'.csv',data:'﻿'+txt});return}catch(e){}}
+  try{await navigator.clipboard.writeText(txt);toast(t('csv_copied'))}catch(e){toast(t('no_dl'))}},
+ import:()=>$('#importIn').click(),
+ pasteload:()=>loadBackup($('#pasteIn').value),
+ reset:async()=>{if(await ask(t('reset_q'),t('reset_all'))){const l=S.settings.lang;S=fresh();S.settings.lang=l;ui.editEx=ui.editPlan=null;save();go('training')}},
+ demo:()=>{loadDemo();save();toast(t('demo_loaded'));render()},
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act]){e.preventDefault();A[b.dataset.act](b,e)}});
+document.addEventListener('change',e=>{const tg=e.target;
+ if(tg.dataset.ws){const [ei,si,f]=tg.dataset.ws.split(',');S.active.ex[+ei].sets[+si][f]=num(tg.value);save();return}
+ if(tg.dataset.pr){S.profile[tg.dataset.pr]=tg.dataset.pr==='days'?+tg.value:tg.value;save();if(ui.view==='profil'||ui.view==='training')render();return}
+ if(tg.dataset.st){S.settings[tg.dataset.st]=tg.dataset.st==='plates'?tg.value:(num(tg.value)??S.settings[tg.dataset.st]);save();return}
+ if(tg.dataset.sn){S.settings[tg.dataset.sn]=+tg.value;save();return}
+ if(tg.dataset.sb){S.settings[tg.dataset.sb]=tg.checked;save();return}
+ if(tg.dataset.wm){const k=tg.dataset.wm;S.settings.warm[k]=k==='on'?tg.checked:k==='min'?+tg.value:tg.value;save();render();return}
+ if(tg.dataset.pi){const [i,f]=tg.dataset.pi.split(',');ui.editPlan.items[+i][f]=f==='reps'?tg.value:(num(tg.value)??0);const pd=$('#pdur');if(pd)pd.innerHTML=pdurHtml(ui.editPlan);return}
+ if(tg.dataset.pf){ui.editPlan.name=tg.value;return}
+ if(tg.id==='langSel'||tg.id==='langSel2'){S.settings.lang=tg.value;save();setLang(tg.value);render();return}
+ if(tg.id==='addEx'&&tg.value){S.active.ex.push(mkEntry({ex:tg.value,sets:goal().sets,reps:goal().reps,rest:S.settings.rest}));save();render();return}
+ if(tg.id==='planAdd'&&tg.value){const g=goal();ui.editPlan.items.push({ex:tg.value,sets:g.sets,reps:g.reps,rest:g.rest});render();return}
+ if(tg.id==='statEx'){ui.statEx=tg.value;render();return}
+ if(tg.id==='eqMode'){setEq(tg.value);save();return}
+ if(tg.id==='wnote'){S.active.note=tg.value;save()}});
+document.addEventListener('input',e=>{const x=e.target;if(x.id==='exq'){ui.q=x.value;const p=x.selectionStart;render();const n=$('#exq');n.focus();n.setSelectionRange(p,p)}if(['c_w','c_r','p_t'].includes(x.id))calc()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.det)ui.open[d.dataset.det]=d.open},true);
+
+$('#photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ui.editEx)return;
+ try{const url=URL.createObjectURL(f),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+  const sc=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  S.photos[ui.editEx.id]=c.toDataURL('image/jpeg',.72);if(ui.editEx.isNew){const v=id=>$('#'+id)?.value;Object.assign(ui.editEx,{name:v('f_name')||ui.editEx.name,setup:v('f_setup')||'',notes:v('f_notes')||''})}save();render()}catch(err){toast(t('photo_err'))}});
+$('#importIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)loadBackup(await f.text())});
+async function loadBackup(txt){let d;try{d=JSON.parse(txt)}catch(e){toast(t('bad_file'));return}
+ if(!d||!Array.isArray(d.exercises)||!Array.isArray(d.sessions)){toast(t('incomplete'));return}
+ if(!await ask(t('load_q',d.updatedAt?new Date(d.updatedAt).toLocaleString(LOC[lang]):t('unknown_date'),d.sessions.length),t('load')))return;
+ const f=fresh();S={...f,...d,profile:{...f.profile,...d.profile},settings:{...f.settings,...d.settings},photos:d.photos||{},weights:d.weights||[],plans:d.plans||[]};migrate();save();if(S.settings.lang)setLang(S.settings.lang);toast(t('loaded'));go('training')}
+
+function loadDemo(){
+ if(!S.plans.length)S.plans.push(...buildTpl(autoTpl()));
+ const base=new Date();base.setDate(base.getDate()-40);let w=84;
+ for(let i=0;i<14;i++){const d=new Date(base);d.setDate(d.getDate()+i*3);const p=S.plans[i%S.plans.length],st=new Date(d);st.setHours(18,0,0,0);
+  S.sessions.push({id:mkid()+i,date:dstr(d),start:+st,end:+st+(55+i%3*8)*60000,planId:p.id,name:p.name,note:'',demo:true,warm:S.settings.warm.on?{ex:S.settings.warm.ex,min:S.settings.warm.min}:undefined,ex:p.items.filter(it=>KU(it.ex).a!=='km').map(it=>{const b={kb:60,bank:50,rkh:60,kh:80,bp:100,hack:70,rudk:45,lat:45,sdkh:14,brpr:45,sbrpr:35,spr:30,rudm:40}[it.ex]||15;const wt=b+Math.floor(i/2)*2.5*(b>20?1:.2),kd=exById(it.ex)?.kind;return{ex:it.ex,reps:it.reps,rest:it.rest,sets:Array.from({length:it.sets},(_,k)=>kd==='t'?{w:null,r:30+i*2}:kd==='bw'?{w:null,r:8+(i>>2)}:{w:Math.round(wt*4)/4,r:Math.max(6,12-(k)-(i%2))})}})});
+  if(i%2===0)S.weights.push({d:dstr(d),kg:Math.round((w-=0.3)*10)/10})}
+}
+
+/* ---------- Speicher bei Claude (synchronisiert, wenn verfügbar) ---------- */
+const cloud={col:null,last:{},busy:false,again:false};
+let dlNs;const getDl=async()=>{if(dlNs!==undefined)return dlNs;try{dlNs=window.claude?.use?await claude.use('downloads'):null}catch(e){dlNs=null}return dlNs};
+function setSync(x){$('#sync').textContent=x;const s2=$('#sync2');if(s2)s2.textContent=x}
+function docsOf(){const meta={...S};delete meta.sessions;delete meta.photos;const out={meta:{json:JSON.stringify(meta),u:S.updatedAt}},by={};
+ for(const s of S.sessions){const k='log_'+s.date.slice(0,7);(by[k]=by[k]||[]).push(s)}for(const k in by)out[k]={json:JSON.stringify(by[k])};
+ for(const id in S.photos)out['photo_'+id.replace(/[^A-Za-z0-9_-]/g,'_')]={id,data:S.photos[id]};return out}
+let pushH;function schedulePush(){if(!cloud.col)return;clearTimeout(pushH);pushH=setTimeout(push,1500)}
+async function push(){if(!cloud.col)return;if(cloud.busy){cloud.again=true;return}cloud.busy=true;
+ try{const docs=docsOf();for(const k in docs){const s=JSON.stringify(docs[k]);if(cloud.last[k]!==s){await cloud.col.doc(k).set(docs[k]);cloud.last[k]=s}}
+  for(const k of Object.keys(cloud.last))if(!docs[k]){await cloud.col.doc(k).delete();delete cloud.last[k]}
+  setSync(t('sync_ok',new Date().toLocaleTimeString(LOC[lang],{hour:'2-digit',minute:'2-digit'})))}
+ catch(e){setSync(e&&e.code==='quota_exceeded'?t('sync_full'):t('sync_local'))}
+ cloud.busy=false;if(cloud.again){cloud.again=false;push()}}
+(async()=>{try{if(!window.claude?.use)return;const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)return;const id=await us.id();if(!id)return;
+ setSync(t('sync_conn'));const col=db.collection('data/users/'+id);
+ const snap=await Promise.race([col.get(),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),10000))]);
+ if(snap.metadata&&snap.metadata.fromCache){setSync(t('sync_local'));return}
+ const docs={};for(const d of snap.docs)if(d.exists)docs[d.id]=d.data();
+ const meta=docs.meta?JSON.parse(docs.meta.json):null;
+ if(meta&&(meta.updatedAt||0)>(S.updatedAt||0)){const sessions=[],photos={};for(const k in docs){if(k.startsWith('log_'))sessions.push(...JSON.parse(docs[k].json));if(k.startsWith('photo_'))photos[docs[k].id]=docs[k].data}
+  const f=fresh();S={...f,...meta,sessions,photos};migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ui.editEx=ui.editPlan=null;if(S.settings.lang)setLang(S.settings.lang);render()}
+ for(const k in docs)cloud.last[k]=JSON.stringify(docs[k]);cloud.col=col;await push();if(ui.view==='daten')render()}
+ catch(e){setSync(t('sync_local'))}})();
+
+setLang(S.settings.lang||autoLang());
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
