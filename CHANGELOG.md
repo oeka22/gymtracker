@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.5.0 – 09.12.2026
+- Neuer Standardplan „2-Tage Oberkörper-Fokus“: Bauch in jedem Training, Beine nur mit zwei Geräten pro Training (Aufwärmlauf deckt den Rest ab).
+- Standardprogramme nach Kategorie Anfänger, Normal, Profi; Kategorie als Abzeichen an jedem Plan, im Plan-Editor änderbar.
+- Pläne lassen sich mit ↑/↓ umsortieren; die Startseite übernimmt diese Reihenfolge.
+- Fehler behoben: Sprachwechsel im Plan-Editor überschrieb die Pfeil-Knöpfe.
+
 ## 1.4.1 – 09.12.2026
 - Umbenannt von „Eisenbuch“ in „GymTracker“. Gespeicherte Daten bleiben erhalten; Backups aus der alten Version lassen sich weiter laden.
 

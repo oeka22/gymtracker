@@ -13,7 +13,7 @@ Eine Web-App für Krafttraining, Gewichtheben und Bodybuilding. Sie führt dich 
 ## Funktionen
 
 - **Geführtes Training:** Aufwärm-Countdown (Standard: 15 Minuten Laufband), danach jeder Satz mit großen ± Feldern für Gewicht und Wiederholungen. „Satz erledigt“ startet sofort die Pause, mit Countdown-Ring, Ton und Vibration. Zwischen den Übungen gibt es eine eigene, längere Pause, und das nächste Gerät wird angezeigt. Wer lieber eine Tabelle hat, schaltet auf die Listenansicht.
-- **Standardprogramme:** Ganzkörper A/B, 3er-Split (Brust & Bizeps · Rücken, Schultern & Trizeps · Beine & Bauch), 4er-Split, Ober-/Unterkörper sowie Push/Pull/Beine. Sätze, Wiederholungen und Pausen richten sich nach dem Ziel.
+- **Standardprogramme nach Kategorie (Anfänger · Normal · Profi):** 2-Tage Oberkörper-Fokus (Bauch in jedem Training, Beine mit zwei Geräten), Ganzkörper A/B, 3er-Split (Brust & Bizeps · Rücken, Schultern & Trizeps · Beine & Bauch), 4er-Split, Ober-/Unterkörper sowie Push/Pull/Beine. Sätze, Wiederholungen und Pausen richten sich nach Ziel und Kategorie; jeder Plan zeigt seine Kategorie als Abzeichen. Die Reihenfolge der Pläne lässt sich verschieben.
 - **Ziele:** Muskelaufbau, Maximalkraft, Fitness & Gesundheit, Fettabbau, Kraftausdauer. Dazu Richtwerte für Kalorien und Protein und eine Steigerungsempfehlung bei jedem Satz.
 - **Dauer je Programm:** geschätzt aus Aufwärmen, Sätzen, Pausen, Gerätewechsel und einem einstellbaren Zeitpuffer; während des Trainings als „noch ca. …“.
 - **Geräte:** 52 Übungen mit gezeichneten Geräteabbildungen. Eigenes Foto vom Gerät, Geräteeinstellung (z. B. „Sitz 4“) und Notizen sind möglich. Freihanteln lassen sich ausblenden („nur Maschinen & Seilzug“); die App ersetzt sie dann automatisch.
