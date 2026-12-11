@@ -17,9 +17,9 @@ Eine Web-App für Krafttraining, Gewichtheben und Bodybuilding. Sie führt dich 
 - **Ziele:** Muskelaufbau, Maximalkraft, Fitness & Gesundheit, Fettabbau, Kraftausdauer. Dazu Richtwerte für Kalorien und Protein und eine Steigerungsempfehlung bei jedem Satz.
 - **Training wird zum Plan:** Wer im Training Übungen ergänzt, umstellt oder ohne Plan trainiert, kann das Ergebnis danach als neuen Plan speichern oder den bestehenden Plan aktualisieren.
 - **Dauer je Programm:** geschätzt aus Aufwärmen, Sätzen, Pausen, Gerätewechsel und einem einstellbaren Zeitpuffer; während des Trainings als „noch ca. …“.
-- **Geräte:** 52 Übungen mit gezeichneten Geräteabbildungen. Eigenes Foto vom Gerät, Geräteeinstellung (z. B. „Sitz 4“) und Notizen sind möglich. Freihanteln lassen sich ausblenden („nur Maschinen & Seilzug“); die App ersetzt sie dann automatisch.
+- **Geräte:** 52 Übungen mit gezeichneten Geräteabbildungen. Eigenes Foto vom Gerät (Kamera oder Galerie), Geräteeinstellung (z. B. „Sitz 4“) und Notizen sind möglich. Freihanteln lassen sich ausblenden („nur Maschinen & Seilzug“); die App ersetzt sie dann automatisch.
 - **Fortschritt:** Verlauf, geschätztes Maximalgewicht (1RM), Volumen pro Woche, Sätze pro Muskelgruppe, Körpergewicht, Bestwerte, 1RM- und Scheibenrechner.
-- **Daten:** gespeichert im Browser (localStorage). Backup als JSON-Datei, Wiederherstellung, CSV-Export der Sätze.
+- **Daten:** gespeichert im Browser (localStorage). Backup als JSON-Datei inklusive Gerätefotos (auf dem Handy direkt in Dropbox, Drive oder Dateien sichern), Wiederherstellung auch aus Cloud-Speichern, CSV-Export der Sätze.
 
 ## Benutzen
 

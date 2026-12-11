@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.9.0 – 12.12.2026
+- Gerätefotos auch aus der Galerie bzw. aus Dateien (inkl. Dropbox, Google Drive, iCloud) wählen, im Übungs-Editor und in der Geräte-Info während des Trainings. Fotos werden robuster eingelesen (Ausrichtung), bei nicht lesbaren Formaten wie HEIC gibt es einen klaren Hinweis.
+- Backup laden: Dateien aus Dropbox, Google Drive, OneDrive oder iCloud werden nicht mehr ausgegraut (kein Dateityp-Filter mehr; der Inhalt wird beim Laden geprüft). Hinweise zu Cloud-Speichern beim Sichern und Laden.
+
 ## 1.8.0 – 10.12.2026
 - Training als Plan speichern: Nach einem Training ohne Plan oder mit Änderungen gegenüber dem Plan (Übungen, Reihenfolge, Sätze, Pausen) bietet die App an, daraus einen neuen Plan zu machen oder den bestehenden Plan zu aktualisieren. Im Verlauf geht das jederzeit über „Als Plan speichern“.
 - Beispieldaten nicht mehr auf der Startseite, sondern zugeklappt unter „Daten“; bereits geladene Beispieldaten lassen sich dort mit einem Knopf entfernen.
