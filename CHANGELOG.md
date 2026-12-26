@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.9.1 – 26.12.2026
+- Der Knopf „Daten“ oben rechts ist jetzt ein Icon (Datenspeicher-Symbol). Der Name bleibt in allen Sprachen für Vorleseprogramme und als Hinweis beim Darüberfahren erhalten.
+
 ## 1.9.0 – 12.12.2026
 - Gerätefotos auch aus der Galerie bzw. aus Dateien (inkl. Dropbox, Google Drive, iCloud) wählen, im Übungs-Editor und in der Geräte-Info während des Trainings. Fotos werden robuster eingelesen (Ausrichtung), bei nicht lesbaren Formaten wie HEIC gibt es einen klaren Hinweis.
 - Backup laden: Dateien aus Dropbox, Google Drive, OneDrive oder iCloud werden nicht mehr ausgegraut (kein Dateityp-Filter mehr; der Inhalt wird beim Laden geprüft). Hinweise zu Cloud-Speichern beim Sichern und Laden.
