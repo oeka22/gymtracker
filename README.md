@@ -29,7 +29,7 @@ Nach dem Veröffentlichen (siehe unten) ist die App unter `https://<dein-name>.g
 - Android (Chrome): Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
 - iPhone (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
 
-> **Wichtig:** Die Daten liegen nur in dem Browser, in dem du trainierst. Mach ab und zu unter **Daten → Backup herunterladen** eine Sicherung. Mit „Backup laden“ ziehst du die Daten auf ein anderes Gerät um.
+> **Wichtig:** Die Daten liegen nur in dem Browser, in dem du trainierst. Mach ab und zu unter **Daten** (Icon oben rechts) **→ Backup herunterladen** eine Sicherung. Mit „Backup laden“ ziehst du die Daten auf ein anderes Gerät um.
 
 ## Auf GitHub veröffentlichen
 

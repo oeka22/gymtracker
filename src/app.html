@@ -64,7 +64,7 @@ label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16
   <h1>Gym<span>Tracker</span></h1>
   <div class="sync" id="sync"></div>
   <select id="langSel" aria-label="Sprache / Language"><option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="es">ES</option><option value="ar">عربي</option></select>
-  <button class="btn sm" data-act="go" data-v="daten" id="dataBtn">Daten</button>
+  <button class="btn sm icon" data-act="go" data-v="daten" id="dataBtn" aria-label="Daten" title="Daten"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></button>
 </header>
 
 <style>
@@ -250,7 +250,7 @@ try{migrate()}catch(err){console.error('migrate',err)}
 const ui={view:'training',editPlan:null,editEx:null,q:'',grp:'',statEx:null,open:{},showAll:false};
 
 function setLang(l){lang=LI[l]!=null?l:'de';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#langSel').value=lang;
- for(const el of document.querySelectorAll('#tabs [data-i]'))el.textContent=t(el.dataset.i);$('#dataBtn').textContent=t('data');if(!cloud.col)setSync(t('sync_local'))}
+ for(const el of document.querySelectorAll('#tabs [data-i]'))el.textContent=t(el.dataset.i);$('#dataBtn').title=t('data');$('#dataBtn').setAttribute('aria-label',t('data'));if(!cloud.col)setSync(t('sync_local'))}
 const autoLang=()=>{const n=(navigator.language||'de').slice(0,2);return LI[n]!=null?n:'de'};
 
 let storeWarn=false;
