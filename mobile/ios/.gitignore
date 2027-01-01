@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Von `npm run sync` erzeugter Verweis auf node_modules; im Repository bräche er GitHub Pages
+App/CapApp-SPM/symlinks

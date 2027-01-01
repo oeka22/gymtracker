@@ -1,0 +1,3 @@
+# GitHub Pages: nur die Web-App veröffentlichen, nicht die Projekte für die Stores
+exclude:
+  - mobile
