@@ -68,7 +68,13 @@ jobs:
 
       - name: TEMP Bilder
         if: always()
-        run: for f in smoke/*.png; do echo "IMG $f $(convert "$f" -resize 360x -quality 60 jpg:- | base64 -w0)"; done
+        run: |
+          pip install -q --break-system-packages pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('smoke/*.png')):
+              i=Image.open(f).convert('RGB');i.thumbnail((360,800));b=io.BytesIO();i.save(b,'JPEG',quality=60);print('IMG',f,base64.b64encode(b.getvalue()).decode())"
 
   ios:
     runs-on: xcode-27
@@ -89,9 +95,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-pruefung, path: mobile/smoke/ }
-      - name: TEMP Bilder
-        if: always()
-        run: for f in smoke/*.png; do sips -Z 800 -s format jpeg -s formatOptions 60 "$f" --out /tmp/x.jpg >/dev/null; echo "IMG $f $(base64 -i /tmp/x.jpg | tr -d '\n')"; done
       - name: Für echte iPhones bauen (unsigniert)
         if: ${{ !inputs.testflight }}
         run: |
