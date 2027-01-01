@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.10.0 – 01.01.2027
+- GymTracker gibt es jetzt auch als Android- und iOS-App, vorbereitet für Google Play und den App Store (Ordner `mobile/`).
+- Nur in der App: Mitteilung am Ende von Pause, Aufwärmen und Stoppuhr-Ziel bei gesperrtem Bildschirm, Vibration auch auf dem iPhone, Backup und CSV über das Teilen-Menü, Schriften ohne Internet, zweite Kopie der Daten in Dateien der App.
+- Quellenangaben zu Kalorien, Protein, Training und BMI im Profil.
+- Datenschutzerklärung (`datenschutz.html`) auf Deutsch und Englisch.
+- Fehler behoben: Auf Arabisch wurde die Beschriftung im Kraftverlauf abgeschnitten.
+
 ## 1.9.1 – 26.12.2026
 - Der Knopf „Daten“ oben rechts ist jetzt ein Icon (Datenspeicher-Symbol). Der Name bleibt in allen Sprachen für Vorleseprogramme und als Hinweis beim Darüberfahren erhalten.
 

@@ -31,6 +31,23 @@ Nach dem Veröffentlichen (siehe unten) ist die App unter `https://<dein-name>.g
 
 > **Wichtig:** Die Daten liegen nur in dem Browser, in dem du trainierst. Mach ab und zu unter **Daten** (Icon oben rechts) **→ Backup herunterladen** eine Sicherung. Mit „Backup laden“ ziehst du die Daten auf ein anderes Gerät um.
 
+## Android- und iOS-App
+
+Im Ordner `mobile/` liegt dieselbe App als Android- und Xcode-Projekt ([Capacitor](https://capacitorjs.com)). Nötig sind Node 24, für Android das Android SDK und Java 21, für iOS ein Mac mit Xcode 27.
+
+```bash
+cd mobile
+npm ci
+npm run sync                     # baut www/ und überträgt es in beide Projekte
+npx cap open android             # oder: npx cap open ios
+```
+
+- **Version:** nur in `mobile/package.json` ändern; `npm run sync` übernimmt sie. Jede Einreichung braucht eine höhere Version.
+- **Automatisch bauen:** Der Workflow `.github/workflows/apps.yml` baut beide Apps und prüft sie auf Emulator und Simulator. Von Hand gestartet lädt er die iOS-App zu TestFlight hoch.
+- **Secrets dafür (Settings → Secrets and variables → Actions):** Android `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`; iOS `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`.
+- **Store-Texte und Bilder:** `mobile/store/texte.py` und `mobile/store/bilder.py`.
+- **Besonderheiten der App** (Mitteilungen, Datei-Sicherung, Teilen): `mobile/src/native.js`.
+
 ## Auf GitHub veröffentlichen
 
 1. Neues Repository anlegen, z. B. `gymtracker`, und diesen Ordner hochladen (oder per `git push`).
@@ -46,6 +63,7 @@ Die App ist eine einzige HTML-Datei ohne Abhängigkeiten. Bearbeitet werden die 
 | `src/app.html` | Oberfläche, Logik, Styles |
 | `src/i18n.js` | alle Texte in 5 Sprachen (`[de, en, tr, es, ar]`) und Übungsnamen |
 | `build.py` | setzt beides zu `index.html` zusammen |
+| `datenschutz.html` | Datenschutzerklärung und Kontakt, auch für die Stores |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installierbarkeit und Offline-Modus |
 
 ```bash

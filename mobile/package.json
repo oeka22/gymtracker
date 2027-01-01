@@ -1,0 +1,28 @@
+{
+  "name": "gymtracker-mobile",
+  "version": "1.10.0",
+  "private": true,
+  "description": "Android- und iOS-Hülle für GymTracker (Capacitor)",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/clipboard": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/noto-sans-arabic": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "scripts": {
+    "sync": "python3 ../build.py --mobile && node scripts/version.mjs && cap sync"
+  }
+}
