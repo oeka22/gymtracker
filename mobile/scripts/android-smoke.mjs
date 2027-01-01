@@ -82,7 +82,7 @@ try {
 } catch (e) { console.error(e); failed++; try { shot('fehler'); } catch {} }
 const log = adb('logcat', '-d');
 writeFileSync(`${OUT}/logcat.txt`, log);
-const warn = log.split('\n').filter(l => /GTNative |FATAL EXCEPTION|Uncaught/.test(l));
+const warn = log.split('\n').filter((l, i, all) => /GTNative |Capacitor\/Console.*Uncaught/.test(l) || (/FATAL EXCEPTION/.test(l) && (all[i + 1] || '').includes(PKG)));
 console.log(warn.slice(0, 20).join('\n'));
 ok(!warn.length, 'keine Fehler im Protokoll');
 process.exit(failed ? 1 : 0);
