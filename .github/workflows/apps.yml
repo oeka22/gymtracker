@@ -81,6 +81,7 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
       - name: Im Simulator prüfen
+        timeout-minutes: 30
         run: bash scripts/ios-smoke.sh "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
       - uses: actions/upload-artifact@v4
         if: always()
