@@ -5,7 +5,7 @@ app=$1; id=io.github.oeka22.gymtracker; out=smoke; mkdir -p "$out"
 udid=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
 d=[x for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
-d.sort(key=lambda x:('Pro Max' not in x['name'],x['name'])); print(d[0]['udid']); print(d[0]['name'],file=sys.stderr)")
+d.sort(key=lambda x:(not x['name'].endswith('e') and 'SE' not in x['name'],'Pro' in x['name'],x['name'])); print(d[0]['udid']); print(d[0]['name'],file=sys.stderr)")
 # simctl bleibt auf den GitHub-Rechnern gelegentlich hängen: jeder Aufruf hat ein Zeitlimit,
 # und das Hochfahren wird mit einem frisch zurückgesetzten Simulator bis zu dreimal versucht.
 lim() { local t=$1; shift; echo "$(date +%T) $*" >&2; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }
