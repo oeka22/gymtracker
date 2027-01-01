@@ -66,9 +66,10 @@ jobs:
         if: always()
         with: { name: android-pruefung, path: mobile/smoke/ }
 
-  ios:
+  # eigener Auftrag, damit ein hängender Simulator den TestFlight-Upload nicht aufhält
+  ios-simulator:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 45
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
@@ -80,11 +81,24 @@ jobs:
           set -o pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
+      # Der Simulator überlastet die kleinen GitHub-Rechner leicht: vorher Bau-Dienste beenden
+      - run: killall -9 XCBBuildService SWBBuildService 2>/dev/null || true
       - name: Im Simulator prüfen
+        timeout-minutes: 30
         run: bash scripts/ios-smoke.sh "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-pruefung, path: mobile/smoke/ }
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
       - name: Für echte iPhones bauen (unsigniert)
         if: ${{ !inputs.testflight }}
         run: |
