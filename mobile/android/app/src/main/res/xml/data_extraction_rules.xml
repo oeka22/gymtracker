@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur die Trainingsdaten sichern, nicht den Browserspeicher der WebView -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="gymtracker-a.json" />
+        <include domain="file" path="gymtracker-b.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="gymtracker-a.json" />
+        <include domain="file" path="gymtracker-b.json" />
+    </device-transfer>
+</data-extraction-rules>

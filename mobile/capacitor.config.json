@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.oeka22.gymtracker",
+  "appName": "GymTracker",
+  "webDir": "www",
+  "backgroundColor": "#212428",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_gym", "iconColor": "#E0262F" }
+  }
+}
